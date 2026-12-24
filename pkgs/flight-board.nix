@@ -1,15 +1,21 @@
-{buildNpmPackage}:
-buildNpmPackage {
-  pname = "adsb-flight-board";
-  version = "0.1.0";
-
+{
+  buildNpmPackage,
+  importNpmLock,
+}: let
   src = ../web/adsb-board;
-  npmDepsHash = "sha256-xrRTp4GLQ+NOd3/7MftK18ZKTc7cn8rxUpp3wJYg1gk=";
+in
+  buildNpmPackage {
+    pname = "adsb-flight-board";
+    version = "0.1.0";
 
-  installPhase = ''
-    runHook preInstall
-    mkdir -p "$out"
-    cp -r dist/* "$out"/
-    runHook postInstall
-  '';
-}
+    inherit src;
+    npmDeps = importNpmLock {npmRoot = src;};
+    npmConfigHook = importNpmLock.npmConfigHook;
+
+    installPhase = ''
+      runHook preInstall
+      mkdir -p "$out"
+      cp -r dist/* "$out"/
+      runHook postInstall
+    '';
+  }
