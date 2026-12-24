@@ -21,6 +21,23 @@ Open [the demo](http://127.0.0.1:4174/dashboard/). Try **Viewer**, **Operator** 
 
 The development shell includes Node.js, Python, SOPS, age, the Nix formatters and the workflow checkers. In a Git checkout it attempts to install the [pre-commit hooks](.pre-commit-config.yaml). Review them before enabling direnv. Run `just --list` to see the available commands.
 
+## Sign your commits
+
+Every commit you propose needs a verified signature on GitHub. If you already sign with SSH, GPG or S/MIME, check that Git uses the right account and email in this clone. Otherwise, with Git 2.34 or later and your SSH private key loaded in your agent, [add the public key to GitHub as a signing key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account). A key used for SSH login needs a separate signing entry.
+
+Set the path to your own public key. These settings apply only to this clone.
+
+```sh
+git config --local gpg.format ssh
+git config --local user.signingkey "$HOME/.ssh/id_ed25519.pub"
+git config --local commit.gpgsign true
+git var GIT_COMMITTER_IDENT
+```
+
+Use a verified email or your GitHub-provided no-reply address. Check for **Verified** on the pull request’s **Commits** tab. If a new commit is still local, fix the signing setup and run `git commit --amend --no-edit -S`. A DCO sign-off (`git commit -s`) only adds a text trailer. See [GitHub’s signing guide](https://docs.github.com/en/authentication/managing-commit-signature-verification/telling-git-about-your-signing-key) for other key types.
+
+Force pushes are blocked on every upstream branch. Add follow-up commits to an open pull request. To catch up with the base, run `git fetch origin dev` and `git merge -S origin/dev` on your topic branch. Substitute `upstream` when working from a fork. If you need to replace published commits, push a new branch and open a replacement pull request.
+
 ## Find the right files
 
 | Area | Start here |
