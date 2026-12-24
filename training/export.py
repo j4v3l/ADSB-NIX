@@ -27,9 +27,9 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     llama = Path(args.llama_cpp).resolve()
     revision = subprocess.check_output(["git", "-C", str(llama), "rev-parse", "HEAD"], text=True).strip()
-    model = AutoModelForCausalLM.from_pretrained(BASE, revision=REVISION, torch_dtype=torch.float32, device_map={"": "cpu"})
+    model = AutoModelForCausalLM.from_pretrained(BASE, revision=REVISION, dtype=torch.float32, device_map={"": "cpu"})
     model = PeftModel.from_pretrained(model, args.adapter).merge_and_unload()
-    model.to(torch.float16).save_pretrained(output / "merged", safe_serialization=True)
+    model.to(torch.float16).save_pretrained(output / "merged")
     AutoTokenizer.from_pretrained(BASE, revision=REVISION).save_pretrained(output / "merged")
     # Release merged weights before starting the converter under the 6 GB RAM cap.
     del model

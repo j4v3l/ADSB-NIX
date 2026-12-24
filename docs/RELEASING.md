@@ -23,7 +23,7 @@ python3 -B scripts/public_source.py --check
 nix develop --no-write-lock-file -c gitleaks dir --redact=100 --no-banner
 ```
 
-Inspect the staged contents yourself. After making the initial commit, verify the entire new history and test a clean clone. Do not push the original branches, tags, reflogs, private issues or build artifacts. Use a new empty GitHub repository for the reviewed source.
+Inspect the staged contents yourself. [Configure signing](../CONTRIBUTING.md#sign-your-commits) before the first commit. Verify the entire new history and test a clean clone. Do not push the original branches, tags, reflogs, private issues or build artifacts. Use a new empty GitHub repository for the reviewed source.
 
 ```sh
 nix develop --no-write-lock-file
@@ -40,8 +40,23 @@ Install [Playwright's browser](../CONTRIBUTING.md#run-the-checks) before the web
 - Enable [private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository) and verify **Security → Report a vulnerability** is available. Keep [SECURITY.md](../SECURITY.md) current.
 - Review [secret scanning, push protection, alerts and Dependabot](https://docs.github.com/en/code-security/getting-started/quickstart-for-securing-your-repository) for the repository. Confirm that GitHub Actions can run the explicitly pinned actions. Keep the default token read-only.
 - Enable Issues and check the four issue forms. The [release categories](../.github/release.yml) use the bug, enhancement, documentation and dependencies labels.
-- Keep `main` as the default branch. Create `dev` from `main` for ongoing development. Protect both branches and `v*` tags. Require review of workflow, deployment and dependency changes. After the first CI run, select the three job names below as required checks. Restrict release tag creation to trusted maintainers.
+- Keep `main` as the default branch. Create `dev` from `main` for ongoing development. Review workflow, deployment and dependency changes carefully.
 - Use disposable Linux runners. Never expose a live station, receiver, user session, age identity or provider credentials to a pull request. Review [GitHub's guidance on Actions security](https://docs.github.com/en/actions/reference/security/secure-use).
+
+### Repository rules
+
+Apply these [GitHub rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) under **Settings → Rules**. Check that they are active after changing repository visibility or plan.
+
+| Target | Required protections |
+| --- | --- |
+| Every branch | Require signed commits and block force pushes, including for administrators. |
+| `main` and `dev` | Block deletion. Require a pull request, resolved conversations, an up-to-date branch and all three GitHub Actions checks listed below. Allow merge commits and squash merges. |
+| Every tag | Block updates, force pushes and deletions with no exceptions. |
+| `v*` tags | Limit creation to the release maintainer in a separate rule. This grants no ability to move a tag. |
+
+With a single maintainer, pull requests still require CI and resolved conversations. Require at least one independent approval once a second trusted reviewer has write access. Dismiss stale approvals on new commits. Keep the protection rules free of bypass accounts.
+
+Require full commit SHAs for Actions. Allow only `actions/checkout`, `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact` and `cachix/install-nix-action`. Review any new action before allowing it. Disable pull request creation and approval by the default workflow token.
 
 ## Continuous integration
 
@@ -74,6 +89,6 @@ Run `npm audit` in both web projects. Review image digests, new network destinat
 
 1. Open a release pull request from `dev` into `main`. Wait for CI and review, then use the merged commit on `main`. Verify the previous release, profile migrations, rollback path, supported architectures, release notes and gallery.
 2. Rehearse locally with `bash scripts/release.sh v1.2.3` using the intended version. Check the generated archive with `(cd dist/release && sha256sum --check SHA256SUMS)`. Extract into an empty directory and inspect it. This step creates no tag or remote release.
-3. Create and push the reviewed `vMAJOR.MINOR.PATCH` tag through the trusted maintainer process. The [release workflow](../.github/workflows/release.yml) runs CI on the tag, packages the exact Git commit and produces a compressed source archive and SHA-256 checksum.
+3. Fetch `origin/main` and confirm that the reviewed release commit is verified on GitHub and passed CI. Sign the tag with `git tag -s v1.2.3 <reviewed-commit>`, substituting the intended version and commit ID. Verify it with `git tag -v v1.2.3` using a trusted local key, then run `git push origin refs/tags/v1.2.3`. The [release workflow](../.github/workflows/release.yml) runs CI on the tag, packages the exact Git commit and produces a compressed source archive and SHA-256 checksum.
 4. The final job has repository write access. It downloads the two files, verifies the checksum and tag commit, then uses [GitHub CLI](https://cli.github.com/manual/gh_release_create) to create a **draft**. It does not check out project code, update a station or publish automatically.
 5. Download and verify the draft assets. Compare the tag and notes with the reviewed commit. Add upgrade steps, changes to defaults and known limitations, then publish manually. If verification fails, investigate before creating a new version. Keep published tags immutable.

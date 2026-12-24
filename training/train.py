@@ -51,6 +51,14 @@ def preflight():
     return {"gpu": nvidia(), "cuda": torch.version.cuda, "torch": torch.__version__, "free_bytes": free, "total_bytes": total}
 
 
+def require_smoke(report, length, rank, hardware):
+    expected = {"passed": True, "smoke": True, "base": BASE, "revision": REVISION, "length": length, "rank": rank}
+    previous = report.get("hardware") or {}
+    if (any(report.get(key) != value for key, value in expected.items())
+            or any(previous.get(key) != hardware[key] for key in ("torch", "cuda"))):
+        raise ValueError("run just ai-smoke for this model, profile, PyTorch and CUDA version before training")
+
+
 def run(args):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, DataCollatorForSeq2Seq, Trainer, TrainingArguments, TrainerCallback, EarlyStoppingCallback
@@ -66,6 +74,8 @@ def run(args):
     if args.check:
         print(json.dumps(hardware, indent=2))
         return
+    if not args.smoke:
+        require_smoke(json.loads(Path(args.smoke_report).read_text()), args.length, args.rank, hardware)
     if args.smoke:
         records = list(seed(120))
         # Very short fixtures also exercise the 256-token emergency memory profile.
@@ -90,15 +100,10 @@ def run(args):
         retained = {row["context"]["classification"] for row in records if encode_example(tokenizer, row, args.length) is not None}
         if required != retained:
             raise ValueError("sequence limit removes entire training categories; prepare shorter examples before training")
-    # A full run must pass a smoke test of the exact selected memory profile.
-    if not args.smoke:
-        smoke_report = json.loads(Path(args.smoke_report).read_text())
-        if not smoke_report.get("passed") or smoke_report.get("length") != args.length or smoke_report.get("rank") != args.rank or smoke_report.get("revision") != REVISION:
-            raise ValueError("a passing smoke report for this model and profile is required")
     dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
     model = AutoModelForCausalLM.from_pretrained(BASE, revision=REVISION,
         quantization_config=BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=dtype),
-        device_map={"": 0}, torch_dtype=dtype, attn_implementation="sdpa")
+        device_map={"": 0}, dtype=dtype, attn_implementation="sdpa")
     model.config.use_cache = False
     model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False})
     model = get_peft_model(model, LoraConfig(r=args.rank, lora_alpha=args.rank * 2, lora_dropout=0.05,
@@ -123,8 +128,8 @@ def run(args):
     trainer = Trainer(model=model, args=TrainingArguments(
         output_dir=str(output), per_device_train_batch_size=1, per_device_eval_batch_size=1,
         gradient_accumulation_steps=16, learning_rate=1e-4, num_train_epochs=args.epochs, max_steps=20 if args.smoke else -1,
-        bf16=dtype == torch.bfloat16, fp16=dtype == torch.float16, gradient_checkpointing=True,
-        gradient_checkpointing_kwargs={"use_reentrant": False}, optim="paged_adamw_8bit", warmup_ratio=0.05,
+        bf16=dtype == torch.bfloat16, fp16=dtype == torch.float16, activation_checkpointing=True,
+        activation_checkpointing_kwargs={"use_reentrant": False}, optim="paged_adamw_8bit", warmup_steps=0.05,
         eval_strategy="no" if args.smoke else "epoch", save_strategy="steps" if args.smoke else "epoch", save_steps=10,
         load_best_model_at_end=not args.smoke, metric_for_best_model="eval_loss", greater_is_better=False,
         save_total_limit=2, prediction_loss_only=True, label_names=["labels"], logging_steps=1, report_to=[], seed=42, dataloader_num_workers=0),
