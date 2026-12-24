@@ -2,6 +2,7 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    target-branch: dev
     schedule:
       interval: weekly
     groups:
@@ -11,8 +12,13 @@ updates:
     directories:
       - /web/station-dashboard
       - /web/adsb-board
+    target-branch: dev
     schedule:
       interval: weekly
+    # Update Node types together with the Nix and CI runtimes.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       web-patches:
         update-types: [minor, patch]
@@ -20,6 +26,9 @@ updates:
     directories:
       - /training
       - /ml
+    target-branch: dev
     schedule:
       interval: monthly
+    # Keep compatible minimums in place while still updating exact pins.
+    versioning-strategy: increase-if-necessary
     open-pull-requests-limit: 3

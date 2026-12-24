@@ -6,10 +6,13 @@ Read the [code of conduct](CODE_OF_CONDUCT.md) and [support guide](SUPPORT.md). 
 
 ## Start locally
 
-Fork the public source, clone your fork and create a topic branch from the default branch. Keep this development checkout separate from your private station. Review the flake before entering its shell.
+Use `dev` as the base for features, fixes and dependency updates. GitHub opens the repository on `main`, the release branch. Keep development separate from your private station and review the flake before entering its shell.
+
+In a clone of the project, fetch the latest `dev` and create a topic branch. If you cloned a fork, add the original repository as `upstream` and substitute `upstream` for `origin` below.
 
 ```sh
-git switch -c improve-receiver-setup
+git fetch origin dev
+git switch --no-track -c improve-receiver-setup origin/dev
 nix develop
 just dashboard-demo
 ```
@@ -81,9 +84,11 @@ To refresh the two silent walkthroughs, run `npm run walkthroughs` in `web/stati
 2. Add the Nix module or option under [modules/nixos](modules/nixos). Keep new sharing and optional applications disabled by default. Provide runtime secret files and assertions for incompatible settings.
 3. Update the shared [catalog](web/station-dashboard/src/lib/catalog.json), TypeScript and Python validation, Nix mapping and migrations together. Keep existing profiles readable. Never evaluate user-supplied expressions or insert secret values into Nix derivations.
 4. Update the [fresh station defaults](dashboard/station-defaults.json) and the independent [populated demo](web/station-dashboard/src/lib/server/sample.json) as needed. Preserve the [legacy migration fixture](tests/fixtures/station/hosts/adsb-station/station.json).
-5. Add failure and permission tests, the user-facing guide and a gallery entry for a new page. Explain what must restart and how to roll back. If adding a dependency, update the relevant lockfile and [Nix dependency hash](docs/RELEASING.md#dependency-updates).
+5. Add failure and permission tests, the user-facing guide and a gallery entry for a new page. Explain what must restart and how to roll back. If adding a dependency, update the relevant lockfile and [build the Nix package](docs/RELEASING.md#dependency-updates).
 
 ## Send a pull request
+
+Choose **base: dev** in GitHub. From a topic branch, the equivalent GitHub CLI command is `gh pr create --base dev`. Maintainers promote tested changes from `dev` to `main` for releases and bring any urgent fixes on `main` back to `dev`.
 
 - Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). Explain the behavior before and after, the commands you ran and which hardware or architectures you tested.
 - Include synthetic screenshots for visible changes. Describe new permissions, network access, migrations and compatibility with existing stations.

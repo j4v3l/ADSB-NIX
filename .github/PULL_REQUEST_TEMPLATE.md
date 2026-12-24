@@ -1,3 +1,5 @@
+<!-- Use dev as the base for development. Select main for releases and urgent fixes. -->
+
 ## What changes for the operator?
 
 Describe the problem and the behavior after this change. Link the relevant issue, if any.

@@ -10,7 +10,7 @@ in
 
     inherit src;
     npmDeps = importNpmLock {npmRoot = src;};
-    npmConfigHook = importNpmLock.npmConfigHook;
+    inherit (importNpmLock) npmConfigHook;
 
     installPhase = ''
       runHook preInstall

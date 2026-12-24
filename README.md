@@ -79,7 +79,7 @@ Keep boot, disks, users and custom services in Nix. [Sync live changes back to y
 - [Operations reference](docs/OPERATIONS.md) covers NixOS modules, sidecars, gain control, monitoring and troubleshooting.
 - [Aviation catalog](docs/AVIATION.md) lists supported applications and [feed destinations](docs/AVIATION.md#direct-feed-destinations).
 - [Local analytics](docs/OLLAMA_AI_INTEGRATION.md) and [model training](docs/ADSB_MODEL_TRAINING.md) are optional.
-- [Contributing](CONTRIBUTING.md) covers development, checks and screenshot generation. [Release guide](docs/RELEASING.md) explains CI and draft releases.
+- Start new work from `dev` and target `dev` in pull requests. `main` is the release branch. [Contributing](CONTRIBUTING.md) covers checks and screenshot generation. [Release guide](docs/RELEASING.md) explains CI and draft releases.
 
 Use [Support](SUPPORT.md) for setup questions and reproducible bugs. Report vulnerabilities [privately](SECURITY.md). Contributions follow the [code of conduct](CODE_OF_CONDUCT.md).
 

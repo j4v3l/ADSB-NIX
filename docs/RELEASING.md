@@ -40,7 +40,7 @@ Install [Playwright's browser](../CONTRIBUTING.md#run-the-checks) before the web
 - Enable [private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository) and verify **Security → Report a vulnerability** is available. Keep [SECURITY.md](../SECURITY.md) current.
 - Review [secret scanning, push protection, alerts and Dependabot](https://docs.github.com/en/code-security/getting-started/quickstart-for-securing-your-repository) for the repository. Confirm that GitHub Actions can run the explicitly pinned actions. Keep the default token read-only.
 - Enable Issues and check the four issue forms. The [release categories](../.github/release.yml) use the bug, enhancement, documentation and dependencies labels.
-- Protect the default branch and `v*` tags. Require review of workflow, deployment and dependency changes. After the first CI run, select the three job names below as required checks. Restrict release tag creation to trusted maintainers.
+- Keep `main` as the default branch. Create `dev` from `main` for ongoing development. Protect both branches and `v*` tags. Require review of workflow, deployment and dependency changes. After the first CI run, select the three job names below as required checks. Restrict release tag creation to trusted maintainers.
 - Use disposable Linux runners. Never expose a live station, receiver, user session, age identity or provider credentials to a pull request. Review [GitHub's guidance on Actions security](https://docs.github.com/en/actions/reference/security/secure-use).
 
 ## Continuous integration
@@ -57,9 +57,11 @@ The public-source gate intentionally rejects a personalized station checkout, in
 
 ## Dependency updates
 
-[Dependabot](../.github/dependabot.yml) proposes changes for GitHub Actions, the two npm projects and Python requirements. Review releases, lockfile diffs and install scripts. Keep third-party Actions pinned by full commit SHA with a version comment. Use `just update-lock` to review changes to the flake inputs separately.
+[Dependabot](../.github/dependabot.yml) targets `dev` for routine updates to GitHub Actions, the two npm projects and Python requirements. [Security updates target the default branch](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#target-branch), `main`. Bring urgent fixes back into `dev`.
 
-After an npm lockfile change, build the corresponding package. For a new dependency hash temporarily set `npmDepsHash` in the package expression to `"sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="`. Inspect the dependency change and use the hash reported by Nix, then rebuild with the real hash. Never merge the temporary value.
+Review releases, lockfile diffs and install scripts. Keep `@types/node` on the major version used by Nix and CI. Raise the Python exporter minimum only when the code requires it and the pinned Nix package supports it. Keep third-party Actions pinned by full commit SHA with a version comment. Use `just update-lock` to review changes to the flake inputs separately.
+
+Both Nix packages use [`importNpmLock`](https://nixos.org/manual/nixpkgs/unstable/#javascript-buildNpmPackage-importNpmLock) to fetch dependencies using the integrity values in `package-lock.json`. After a change, inspect the resolved URLs and integrity fields, run `npm ci --ignore-scripts` in the web project and build the corresponding Nix package from the repository root.
 
 | npm project | Nix package | Build |
 | --- | --- | --- |
@@ -70,7 +72,7 @@ Run `npm audit` in both web projects. Review image digests, new network destinat
 
 ## Draft a release
 
-1. Start with a reviewed commit on the protected default branch. Verify the previous release, profile migrations, rollback path, supported architectures, release notes and gallery.
+1. Open a release pull request from `dev` into `main`. Wait for CI and review, then use the merged commit on `main`. Verify the previous release, profile migrations, rollback path, supported architectures, release notes and gallery.
 2. Rehearse locally with `bash scripts/release.sh v1.2.3` using the intended version. Check the generated archive with `(cd dist/release && sha256sum --check SHA256SUMS)`. Extract into an empty directory and inspect it. This step creates no tag or remote release.
 3. Create and push the reviewed `vMAJOR.MINOR.PATCH` tag through the trusted maintainer process. The [release workflow](../.github/workflows/release.yml) runs CI on the tag, packages the exact Git commit and produces a compressed source archive and SHA-256 checksum.
 4. The final job has repository write access. It downloads the two files, verifies the checksum and tag commit, then uses [GitHub CLI](https://cli.github.com/manual/gh_release_create) to create a **draft**. It does not check out project code, update a station or publish automatically.

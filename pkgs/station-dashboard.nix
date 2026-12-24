@@ -10,7 +10,7 @@ in
     version = "0.1.0";
     inherit src;
     npmDeps = importNpmLock {npmRoot = src;};
-    npmConfigHook = importNpmLock.npmConfigHook;
+    inherit (importNpmLock) npmConfigHook;
     npmFlags = ["--ignore-scripts"];
     installPhase = ''
       runHook preInstall
