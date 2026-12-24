@@ -19,6 +19,7 @@ from adsb_mcp_server import _adsbdb_lookup
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "training"))
 from dataset import seed, split, verify_example, example
 from evaluate import evaluate, promotion_allowed
+from train import BASE, REVISION, require_smoke
 
 
 class ContractTests(unittest.TestCase):
@@ -180,6 +181,17 @@ class ServiceTests(unittest.TestCase):
 
 
 class DatasetTests(unittest.TestCase):
+    def test_training_requires_smoke_for_current_runtime_and_profile(self):
+        hardware = {"torch": "current", "cuda": "current", "free_bytes": 100}
+        report = {"passed": True, "smoke": True, "base": BASE, "revision": REVISION,
+                  "length": 512, "rank": 8, "hardware": {**hardware, "free_bytes": 200}}
+        require_smoke(report, 512, 8, hardware)
+        for change in ({"smoke": False}, {"passed": False}, {"rank": 4}, {"length": 256},
+                       {"base": "other"}, {"revision": "old"}, {"hardware": {}},
+                       {"hardware": {**hardware, "torch": "old"}}, {"hardware": {**hardware, "cuda": "old"}}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "ai-smoke"):
+                require_smoke({**report, **change}, 512, 8, hardware)
+
     def test_group_separation_and_review_requirement(self):
         rows = list(seed(120))
         with self.assertRaises(ValueError):

@@ -2,7 +2,8 @@
 set -euo pipefail
 project_dir="$(cd "$(dirname "$0")/.." && pwd)"
 work_dir="${ADSB_TRAIN_WORK_DIR:-$project_dir/training/work}"
-image_name="adsb-trainer:qwen3-0.6b-v1"
+image_name="adsb-trainer:qwen3-0.6b-v2"
+export_image="adsb-exporter:${image_name#*:}"
 mkdir -p "$work_dir"
 work_dir="$(cd "$work_dir" && pwd)"
 command_name="${1:-check}"
@@ -36,10 +37,10 @@ case "$command_name" in
     docker run "${common[@]}" "${gpu[@]}" --entrypoint python "$image_name" /app/training/evaluate.py "$@"
     ;;
   export-image)
-    docker build --file "$project_dir/training/Dockerfile.export" --tag adsb-exporter:qwen3-0.6b-v1 "$project_dir"
+    docker build --file "$project_dir/training/Dockerfile.export" --tag "$export_image" "$project_dir"
     ;;
   export)
-    docker run "${common[@]}" adsb-exporter:qwen3-0.6b-v1 "$@"
+    docker run "${common[@]}" "$export_image" "$@"
     ;;
   *)
     echo "Usage: training/run.sh {build|check|smoke|train|evaluate|export-image|export} [arguments]" >&2

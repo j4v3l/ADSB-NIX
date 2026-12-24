@@ -65,7 +65,7 @@ def main():
         from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
         from peft import PeftModel
         tokenizer = AutoTokenizer.from_pretrained(BASE, revision=REVISION)
-        options = {"device_map": {"": 0}, "quantization_config": BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16)} if torch.cuda.is_available() else {"torch_dtype": torch.float32}
+        options = {"device_map": {"": 0}, "quantization_config": BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16)} if torch.cuda.is_available() else {"dtype": torch.float32}
         model = AutoModelForCausalLM.from_pretrained(BASE, revision=REVISION, **options)
         if args.adapter:
             model = PeftModel.from_pretrained(model, args.adapter)

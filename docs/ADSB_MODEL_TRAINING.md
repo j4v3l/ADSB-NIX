@@ -115,6 +115,12 @@ just ai-smoke
 just ai-train
 ```
 
+The v2 images use PyTorch 2.16 and Transformers 5. Rebuild the trainer with
+`just ai-image` and rerun `just ai-check` and `just ai-smoke` after upgrading.
+Verify the driver works with the CUDA runtime in the new image. Rebuild the
+exporter with `just ai-export-image` before converting an adapter. Start a new
+run when switching library versions and keep any older checkpoints separate.
+
 The container pins Python, PyTorch, Transformers, PEFT, bitsandbytes and the base
 model revision. The default is NF4 with double quantization, BF16 (FP16 fallback),
 rank 8/alpha 16/dropout .05 on q/k/v/o projections, 512 tokens, batch 1,
@@ -125,7 +131,8 @@ excluded, never silently truncated.
 
 The 20-step smoke test records GPU/host memory, GPU temperature, duration and
 receiver health. Only an out-of-memory error triggers a fresh rank-4/256-token
-retry. Full training requires a passing report for the exact selected profile.
+retry. Full training requires a passing smoke report for the model revision,
+memory profile, PyTorch version and CUDA runtime in use.
 Containers are capped at two CPUs and 6 GB host RAM; feeding health is checked
 after every optimizer step. A failed health check stops training. Logs/reports
 and model caches live under `training/work` (override with
@@ -137,7 +144,7 @@ default and maximum are three. Do not choose additional training based on test
 set failures: revise against training/validation data and reserve a fresh
 acceptance set for a later experiment.
 
-### Station measurement, 2026-09-19
+### Station measurement with the v1 image, 2026-09-19
 
 The RTX 3050 Ti was verified after the NVIDIA 595.84 driver reboot. CUDA 12.6,
 PyTorch 2.7.1 and a bitsandbytes NF4 kernel passed the readiness check. A 20-step
