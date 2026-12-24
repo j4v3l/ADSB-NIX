@@ -12,6 +12,7 @@ List the commands you ran and their results. Identify any checks you could not r
 
 Mention migrations, restart or rollback requirements, new listeners, external requests and credentials. Leave out station exports, coordinates, hardware identifiers, private keys and personal logs.
 
+- [ ] GitHub shows verified signatures on my commits.
 - [ ] I reviewed the diff and attachments for station data.
 - [ ] I updated affected tests, documentation and demo fixtures.
 - [ ] I described any changes to defaults, permissions or sharing.
