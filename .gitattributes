@@ -1,0 +1,8 @@
+# Unified diff context includes a leading space before Go tabs and blank lines.
+pkgs/*.patch -whitespace
+
+*.png binary
+*.mp4 binary
+*.svg text eol=lf
+docs/screenshots/* linguist-generated=true
+docs/GALLERY.md linguist-generated=true

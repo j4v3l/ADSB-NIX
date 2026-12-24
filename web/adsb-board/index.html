@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>ADS-B Flight Board</title>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body x-data="flightBoard()" x-init="init()" :class="theme" @keydown.window="handleKey($event)" @keyup.escape.window="closeModal()">
+    <main class="h-screen w-screen overflow-hidden bg-[var(--page)] text-[var(--text)]">
+      <section data-board-shell class="flex h-full min-h-0 min-w-0 flex-col bg-[var(--panel)]">
+        <header class="grid min-h-11 shrink-0 gap-1.5 border-b border-[var(--edge)] bg-[var(--header)] px-2 py-1.5 lg:grid-cols-[auto_minmax(18rem,1fr)_auto] lg:items-center">
+          <div class="toolbar-title">
+            <span class="inline-icon text-[var(--accent)]" x-html="icons.radar"></span>
+            <span>ADS-B BOARD</span>
+          </div>
+
+          <div class="flex min-w-0 items-center gap-1.5">
+            <label class="sr-only" for="board-filter">Filter flights</label>
+            <div class="control flex min-w-0 flex-1 items-center gap-2">
+              <span class="inline-icon text-[var(--muted)]" x-html="icons.filter"></span>
+              <input
+                id="board-filter"
+                class="min-w-0 flex-1 bg-transparent font-mono text-sm outline-none placeholder:text-[var(--faint)]"
+                type="search"
+                placeholder="filter flight / reg / route / hex"
+                x-model.debounce.120ms="filter"
+              />
+            </div>
+            <button class="icon-button" type="button" title="Clear filter" aria-label="Clear filter" @click="filter = ''" x-html="icons.clear"></button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-1.5">
+            <button class="icon-button" type="button" title="Refresh" aria-label="Refresh board" @click="refresh(true)" x-html="icons.sync"></button>
+            <button class="icon-button" type="button" title="Watch mode" aria-label="Toggle watch mode" @click="paused = !paused" :class="{ active: paused }" x-html="paused ? icons.play : icons.pause"></button>
+            <button class="control-button gap-2" type="button" @click="density = density === 'compact' ? 'comfortable' : 'compact'; persist()" title="Toggle row density" aria-label="Toggle row density">
+              <span class="inline-icon" x-html="icons.rows"></span>
+              <span x-text="density"></span>
+            </button>
+            <div class="relative" @click.outside="columnMenu = false">
+              <button class="control-button gap-2" type="button" @click="columnMenu = !columnMenu" title="Columns" aria-label="Choose columns">
+                <span class="inline-icon" x-html="icons.columns"></span>
+                <span>cols</span>
+              </button>
+              <div x-cloak x-show="columnMenu" x-transition class="column-menu">
+                <template x-for="column in optionalColumns" :key="column.key">
+                  <label class="flex cursor-pointer items-center gap-2 px-2 py-1 hover:bg-[var(--row-hover)]">
+                    <input class="accent-current" type="checkbox" :checked="visibleColumnKeys.includes(column.key)" @change="toggleColumn(column.key)" />
+                    <span x-text="column.label"></span>
+                  </label>
+                </template>
+              </div>
+            </div>
+            <button class="icon-button" type="button" title="Toggle theme" aria-label="Toggle light or dark theme" @click="toggleTheme()" x-html="theme === 'dark' ? icons.sun : icons.moon"></button>
+          </div>
+        </header>
+
+        <section class="min-h-0 min-w-0 flex-1">
+          <div data-board-table class="board-scroll h-full min-h-0 overflow-auto">
+            <table class="w-full min-w-[1280px] table-fixed border-collapse font-mono text-[13px] leading-none" :class="density === 'compact' ? 'text-[13px]' : 'text-[14px]'">
+              <thead class="sticky top-0 z-10 bg-[var(--header)] text-[var(--muted)]">
+                <tr>
+                  <template x-for="column in activeColumns" :key="column.key">
+                    <th
+                      class="cursor-pointer select-none border-b border-[var(--edge)] px-2 py-2 text-left font-bold uppercase"
+                      :class="column.class"
+                      @click="sortBy(column.key)"
+                    >
+                      <span class="inline-flex items-center gap-1">
+                        <span x-text="column.label"></span>
+                        <span class="inline-icon h-3 w-3" x-show="sortKey === column.key" x-html="sortDir === 'asc' ? icons.sortAsc : icons.sortDesc"></span>
+                      </span>
+                    </th>
+                  </template>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="row in visibleRows" :key="row.hex">
+                  <tr
+                    class="row-line cursor-pointer border-b border-transparent"
+                    :class="{ selected: selectedHex === row.hex, stale: row.seen > 30, watched: isWatched(row.hex) }"
+                    role="button"
+                    tabindex="0"
+                    :aria-label="`Open ${row.flight} aircraft inspector`"
+                    @click="openModal(row)"
+                    @keydown.enter.prevent.stop="openModal(row)"
+                    @keydown.space.prevent.stop="openModal(row)"
+                  >
+                    <template x-for="column in activeColumns" :key="column.key">
+                      <td
+                        class="truncate px-2 tabular-nums"
+                        :class="[column.class, density === 'compact' ? 'py-[5px]' : 'py-[8px]', cellChanged(row, column.key) ? 'cell-updated' : '']"
+                      >
+                        <template x-if="column.key === 'country'">
+                          <span class="inline-flex items-center" x-html="countryIcon(row.country)"></span>
+                        </template>
+                        <template x-if="column.key === 'fav'">
+                          <span class="inline-flex h-3 w-3" x-html="isWatched(row.hex) ? icons.eye : (row.alert ? icons.alert : icons.dot)"></span>
+                        </template>
+                        <template x-if="column.key === 'db'">
+                          <span class="db-chip" :class="dbClass(row)" x-text="dbCell(row)"></span>
+                        </template>
+                        <template x-if="column.key !== 'country' && column.key !== 'fav' && column.key !== 'db'">
+                          <span x-text="cell(row, column.key)"></span>
+                        </template>
+                      </td>
+                    </template>
+                  </tr>
+                </template>
+                <tr x-show="visibleRows.length === 0">
+                  <td class="px-2 py-8 text-center text-[var(--muted)]" :colspan="activeColumns.length">NO AIRCRAFT MATCH FILTER</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="status-line">
+          <span>AIRCRAFT <b x-text="stats.aircraft"></b></span>
+          <span>SRC <b data-board-source x-text="sourceLabel"></b></span>
+          <span>LAST <b x-text="lastUpdatedLabel"></b></span>
+          <span>DB <b x-text="adsbdbSummaryLabel"></b></span>
+          <span>REF <b x-text="refreshCountdown"></b>s</span>
+          <span><b :class="statusClass" x-text="statusText"></b></span>
+        </footer>
+      </section>
+
+      <div x-cloak x-show="modalOpen" x-transition.opacity class="modal-backdrop" @click.self="closeModal()">
+        <section class="flight-modal" role="dialog" aria-modal="true" aria-labelledby="flight-modal-title">
+          <template x-if="selectedModalRow">
+            <div class="flex max-h-[min(48rem,calc(100vh-2rem))] min-h-0 flex-col">
+              <header class="modal-header">
+                <div class="flex min-w-0 items-center gap-3">
+                  <span class="shrink-0" x-html="countryIcon(selectedModalRow.country)"></span>
+                  <div class="min-w-0">
+                    <h2 id="flight-modal-title" class="truncate text-2xl font-bold text-[var(--strong)]" x-text="selectedModalRow.flight"></h2>
+                    <p class="truncate text-sm text-[var(--muted)]">
+                      <span x-text="selectedModalRow.reg"></span>
+                      <span> / </span>
+                      <span x-text="selectedModalRow.type"></span>
+                      <span> / </span>
+                      <span x-text="selectedModalRow.hex"></span>
+                    </p>
+                  </div>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                  <span class="source-chip" :class="adsbdbSourceClass(selectedModalRow)" x-text="adsbdbSourceLabel(selectedModalRow)"></span>
+                  <button class="icon-button" type="button" title="Close" aria-label="Close aircraft modal" @click="closeModal()" x-html="icons.clear"></button>
+                </div>
+              </header>
+
+              <div class="modal-body">
+                <section class="modal-section">
+                  <div class="route-strip">
+                    <div class="min-w-0">
+                      <span class="route-code" x-text="airportCode(selectedModalRow.origin)"></span>
+                      <span class="route-name" x-text="airportName(selectedModalRow.origin)"></span>
+                    </div>
+                    <span class="inline-icon shrink-0 text-[var(--muted)]" x-html="icons.route"></span>
+                    <div class="min-w-0 text-right">
+                      <span class="route-code" x-text="airportCode(selectedModalRow.destination)"></span>
+                      <span class="route-name" x-text="airportName(selectedModalRow.destination)"></span>
+                    </div>
+                  </div>
+                  <p class="source-note" x-text="selectedAdsbdbNote"></p>
+                </section>
+
+                <section class="modal-section">
+                  <h3>Flight</h3>
+                  <div class="modal-grid">
+                    <div class="metric-box">
+                      <span>ALT</span>
+                      <b x-text="cell(selectedModalRow, 'alt')"></b>
+                    </div>
+                    <div class="metric-box">
+                      <span>GS</span>
+                      <b x-text="cell(selectedModalRow, 'gs')"></b>
+                    </div>
+                    <div class="metric-box">
+                      <span>TRK</span>
+                      <b x-text="cell(selectedModalRow, 'trk')"></b>
+                    </div>
+                    <div class="metric-box">
+                      <span>SEEN</span>
+                      <b x-text="selectedModalRow.seen"></b>
+                    </div>
+                    <div class="metric-box">
+                      <span>LAT</span>
+                      <b x-text="selectedModalRow.lat"></b>
+                    </div>
+                    <div class="metric-box">
+                      <span>LON</span>
+                      <b x-text="selectedModalRow.lon"></b>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="modal-section">
+                  <h3>ADSBDB Identity</h3>
+                  <dl class="detail-grid">
+                    <div>
+                      <dt>route</dt>
+                      <dd x-text="selectedModalRow.route"></dd>
+                    </div>
+                    <div>
+                      <dt>airline</dt>
+                      <dd x-text="selectedModalRow.airlineName || '--'"></dd>
+                    </div>
+                    <div>
+                      <dt>operator</dt>
+                      <dd x-text="selectedModalRow.owner || '--'"></dd>
+                    </div>
+                    <div>
+                      <dt>manufacturer</dt>
+                      <dd x-text="selectedModalRow.manufacturer || '--'"></dd>
+                    </div>
+                    <div>
+                      <dt>owner country</dt>
+                      <dd x-text="selectedModalRow.ownerCountry || selectedModalRow.country.label"></dd>
+                    </div>
+                    <div>
+                      <dt>messages</dt>
+                      <dd x-text="formatInt(selectedModalRow.msgs)"></dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <section class="modal-section">
+                  <h3>Actions</h3>
+                  <div class="modal-actions">
+                    <button class="modal-action" type="button" @click="toggleWatch(selectedModalRow.hex)" x-text="isWatched(selectedModalRow.hex) ? 'Unwatch' : 'Watch'"></button>
+                    <button class="modal-action" type="button" @click="copyText(selectedModalRow.flight)">Copy callsign</button>
+                    <button class="modal-action" type="button" @click="copyText(selectedModalRow.hex)">Copy hex</button>
+                    <button class="modal-action" type="button" @click="copyText(adsbdbLookupUrl(selectedModalRow))">Copy ADSBDB URL</button>
+                    <button class="modal-action" type="button" @click="filterFrom(selectedModalRow.airlineName || selectedModalRow.owner || selectedModalRow.type)">Filter similar</button>
+                    <button class="modal-action" type="button" @click="refreshAdsbdb(selectedModalRow)">Refresh ADSBDB</button>
+                  </div>
+                </section>
+
+                <details class="raw-panel">
+                  <summary>raw readsb</summary>
+                  <pre x-text="rawJson(selectedModalRow)"></pre>
+                </details>
+              </div>
+            </div>
+          </template>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,75 @@
+# Editor / OS
+.DS_Store
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Nix build artifacts
+result
+result-*
+
+# direnv
+.direnv/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Node / frontend
+node_modules/
+web/adsb-board/dist/
+
+# Runtime / logs
+*.log
+
+# Secrets (plaintext) — never commit unencrypted secrets
+secrets/*.plaintext.yaml
+secrets/*.dec.yaml
+/adsb-station.yaml
+
+# Local training data, model weights, and run reports
+/training/work/
+/training/.venv/
+
+# Station dashboard
+/web/station-dashboard/.svelte-kit/
+/web/station-dashboard/build/
+/web/station-dashboard/test-results/
+/web/station-dashboard/playwright-report/
+/hosts/adsb-station/.dashboard-base
+
+# Local exports, credentials, diagnostics and editor backups
+/dist/
+._*
+*.bk
+*.bak
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.age
+keys.txt
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+*.plaintext.yml
+*.dec.yml
+*.dec.yaml
+*.plaintext.yaml
+/secrets/*
+!/secrets/adsb-station.yaml
+/adsb-station*.json
+/adsb-station*.yml
+/adsb-*-export*.json
+/hosts/adsb-station/local.nix
+/hosts/adsb-station/*.local.*
+/web/station-dashboard/coverage/
+.ruff_cache/
+.pytest_cache/

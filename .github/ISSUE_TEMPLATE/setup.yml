@@ -1,0 +1,69 @@
+name: Setup and hardware help
+description: Get help with installation, USB receivers, GPS, feeder links or NixOS.
+title: "[Setup] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. For a vulnerability use **Security → Report a vulnerability**.
+        Keep coordinates, login details, USB serials, feeder IDs, pairing codes and exports private.
+        Screenshots from `just dashboard-demo` use simulated devices.
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Where does this happen?
+      options:
+        - Local demo
+        - Local USB demo
+        - Project editor
+        - Installed NixOS dashboard
+        - Nix build or deployment
+        - Flight board or external application
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Revision and environment
+      description: Include the tag or short commit, architecture, OS and relevant browser version.
+      placeholder: Short commit, x86_64-linux, NixOS version, Firefox version
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: What are you setting up?
+      options:
+        - Nix, hardware configuration or Colmena
+        - Dashboard access or pairing
+        - 1090 MHz reception
+        - 978 MHz UAT
+        - USB GPS or fallback location
+        - Sharing or MLAT
+        - Optional application
+        - Monitoring, updates or backups
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware family and connection
+      description: Model names and USB passthrough details are enough.
+      placeholder: Two RTL-SDR receivers in a NixOS VM
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Include the last successful step, what the dashboard reports and what you already tried.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I checked the text and any attachments for private data.
+          required: true

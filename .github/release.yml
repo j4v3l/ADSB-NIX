@@ -1,0 +1,14 @@
+changelog:
+  exclude:
+    labels: ["skip-changelog"]
+  categories:
+    - title: New capabilities
+      labels: ["enhancement"]
+    - title: Fixes
+      labels: ["bug"]
+    - title: Guides and examples
+      labels: ["documentation"]
+    - title: Dependency updates
+      labels: ["dependencies"]
+    - title: Other changes
+      labels: ["*"]

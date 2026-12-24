@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest a dashboard improvement, new receiver or integration.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. For a vulnerability use **Security → Report a vulnerability**.
+        Keep coordinates, login details, USB serials, feeder IDs, pairing codes and exports private.
+        Screenshots from `just dashboard-demo` use simulated devices.
+  - type: textarea
+    id: need
+    attributes:
+      label: What is hard to do today?
+      description: Describe the operator's task, who needs it and any current workaround.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would a good result look like?
+      description: Describe the workflow and how to check that it works.
+    validations:
+      required: true
+  - type: textarea
+    id: resources
+    attributes:
+      label: Upstream documentation and trade-offs
+      description: For an integration, include the public project URL, maintained image, hardware requirements and any data leaving the station.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I checked the text and any attachments for private data.
+          required: true

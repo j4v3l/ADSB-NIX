@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="212" viewBox="0 0 1056 212" role="img" aria-labelledby="title desc">
+  <title id="title">ADSB-NIX</title>
+  <desc id="desc">Aircraft tracking on NixOS. An orange aircraft turns across a radar display with 1090 MHz and 978 MHz receivers.</desc>
+  <style>
+    text {font-family:Inter,system-ui,sans-serif}
+    .mono, .mono text {font-family:"IBM Plex Mono",ui-monospace,"DejaVu Sans Mono",monospace}
+    .paper {fill:#f5f8f8}
+    .ink {fill:#182128}
+    .muted {fill:#536574}
+    .border {stroke:#d5dfe3}
+    .scope {color:#146d57}
+    .strong {fill:#146d57}
+    .accent {color:#be410d}
+    @media (prefers-color-scheme:dark) {
+      .paper {fill:#141a1e}
+      .ink {fill:#e8edf1}
+      .muted {fill:#acb9c2}
+      .border {stroke:#343e46}
+      .scope {color:#83d6b6}
+      .strong {fill:#83d6b6}
+      .accent {color:#ff8654}
+    }
+  </style>
+  <defs>
+    <clipPath id="window"><rect x="1" y="1" width="1054" height="210" rx="11"/></clipPath>
+    <path id="jet" d="M0-15Q2-14 2-10L2-4 13 3 13 6 2 3 1.5 10 6 13 6 15 0 13-6 15-6 13-1.5 10-2 3-13 6-13 3-2-4-2-10Q-2-14 0-15Z"/>
+    <g id="ticks">
+      <path d="M0-183v11"/>
+      <path d="M0-183v4" transform="rotate(5)"/>
+      <path d="M0-183v4" transform="rotate(10)"/>
+      <path d="M0-183v7" transform="rotate(15)"/>
+      <path d="M0-183v4" transform="rotate(20)"/>
+      <path d="M0-183v4" transform="rotate(25)"/>
+    </g>
+  </defs>
+  <rect class="paper" x=".5" y=".5" width="1055" height="211" rx="11.5"/>
+  <g clip-path="url(#window)">
+    <g class="scope" transform="translate(787 124)" fill="none" stroke="currentColor">
+      <circle r="183" fill="currentColor" fill-opacity=".025" stroke-opacity=".52"/>
+      <g opacity=".25">
+        <circle r="46"/><circle r="92"/><circle r="138"/><circle r="229"/>
+      <path transform="rotate(0)" d="M0 -240V240"/>
+      <path transform="rotate(30)" d="M0 -240V240" stroke-dasharray="2 6"/>
+      <path transform="rotate(60)" d="M0 -240V240" stroke-dasharray="2 6"/>
+      <path d="M-182 0H182"/>
+      <path transform="rotate(120)" d="M0 -240V240" stroke-dasharray="2 6"/>
+      <path transform="rotate(150)" d="M0 -240V240" stroke-dasharray="2 6"/>
+      </g>
+      <g opacity=".55">
+      <use href="#ticks" transform="rotate(0)"/>
+      <use href="#ticks" transform="rotate(30)"/>
+      <use href="#ticks" transform="rotate(60)"/>
+      <use href="#ticks" transform="rotate(90)"/>
+      <use href="#ticks" transform="rotate(120)"/>
+      <use href="#ticks" transform="rotate(150)"/>
+      <use href="#ticks" transform="rotate(180)"/>
+      <use href="#ticks" transform="rotate(210)"/>
+      <use href="#ticks" transform="rotate(240)"/>
+      <use href="#ticks" transform="rotate(270)"/>
+      <use href="#ticks" transform="rotate(300)"/>
+      <use href="#ticks" transform="rotate(330)"/>
+      </g>
+      <circle r="6" stroke-width="1.5"/>
+      <circle r="2" fill="currentColor"/>
+      <g fill="currentColor" stroke="none">
+        <use href="#jet" transform="translate(-140 -38) rotate(28) scale(.63)"/>
+        <use href="#jet" transform="translate(-77 44) rotate(242) scale(.82)"/>
+        <use href="#jet" transform="translate(-42 -80) rotate(138) scale(.76)"/>
+        <use href="#jet" transform="translate(123 39) rotate(201) scale(.64)"/>
+      </g>
+    </g>
+    <g class="accent" fill="currentColor">
+      <path d="M642 248C711 215 793 242 830 172S832 91 875 62" fill="none" opacity=".75" stroke="currentColor" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>
+      <use href="#jet" transform="translate(892 53) rotate(60) scale(1.2)"/>
+    </g>
+    <g class="mono" font-size="12" text-anchor="middle">
+      <text class="strong" x="591" y="128">W</text>
+      <text class="strong" x="984" y="128">E</text>
+    </g>
+  </g>
+  <g transform="translate(40 38)">
+    <g class="mono" font-size="14" letter-spacing="1">
+      <circle cx="6" cy="7" r="4.5" class="strong"/>
+      <text class="muted" x="21" y="12">1090 MHz</text>
+      <path class="border" d="M115 0V14"/>
+      <text class="muted" x="135" y="12">978 MHz</text>
+    </g>
+    <path transform="translate(-2 27) scale(1.76)" fill="#e85422" d="M2 34 19 5h7L9 34zm11 0L28 8l3 6-11.5 20zm11 0 9-16 5 16z"/>
+    <text x="83" y="87" font-size="66" font-weight="750" letter-spacing="-3.3" class="ink">ADSB-NIX</text>
+    <text x="0" y="132" font-size="24" font-weight="500" letter-spacing="-.5" class="muted">Aircraft tracking on NixOS</text>
+  </g>
+  <rect class="border" x=".5" y=".5" width="1055" height="211" rx="11.5" fill="none"/>
+</svg>

@@ -1,0 +1,63 @@
+name: Bug report
+description: Report a reproducible failure in the dashboard, a module or a deployment.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. For a vulnerability use **Security → Report a vulnerability**.
+        Keep coordinates, login details, USB serials, feeder IDs, pairing codes and exports private.
+        Screenshots from `just dashboard-demo` use simulated devices.
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Where does this happen?
+      options:
+        - Local demo
+        - Local USB demo
+        - Project editor
+        - Installed NixOS dashboard
+        - Nix build or deployment
+        - Flight board or external application
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Revision and environment
+      description: Include the tag or short commit, architecture, OS and relevant browser version.
+      placeholder: Short commit, x86_64-linux, NixOS version, Firefox version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can someone reproduce this?
+      description: List the page, setting or command and the smallest sequence of steps. Mention whether the sample station reproduces it.
+      placeholder: |
+        1. Start the demo
+        2. Open …
+        3. Select …
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+      description: What did you expect, and what happened instead? Include a regression range if known.
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: Redacted error or demo screenshot
+      description: A short excerpt is enough. Avoid full logs, station configuration files and browser network captures.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I checked the text and any attachments for private data.
+          required: true

@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directories:
+      - /web/station-dashboard
+      - /web/adsb-board
+    schedule:
+      interval: weekly
+    groups:
+      web-patches:
+        update-types: [minor, patch]
+  - package-ecosystem: pip
+    directories:
+      - /training
+      - /ml
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3

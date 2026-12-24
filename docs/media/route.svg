@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="32" viewBox="0 0 1056 32" role="img" aria-labelledby="title desc">
+  <title id="title">ADSB-NIX</title>
+  <desc id="desc">An aircraft on a short dotted track.</desc>
+  <style>
+    text {font-family:Inter,system-ui,sans-serif}
+    .border {stroke:#d5dfe3}
+    .scope {color:#146d57}
+    .accent {color:#be410d}
+    @media (prefers-color-scheme:dark) {
+      .border {stroke:#343e46}
+      .scope {color:#83d6b6}
+      .accent {color:#ff8654}
+    }
+  </style>
+  <path d="M0 16h445m166 0h445" class="border" stroke-width="1.5"/>
+  <g class="scope" fill="currentColor">
+    <circle cx="446" cy="16" r="3"/><circle cx="610" cy="16" r="3"/>
+    <path d="M459 16h49m40 0h49" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/>
+  </g>
+  <g class="accent" fill="currentColor">
+    <path d="M543 16q0 2-5 2h-6l-7 11h-3l3-11-8-.5-3 4.5h-2l2-6-2-6h2l3 4.5 8-.5-3-11h3l7 11h6q5 0 5 2z"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+# This assignment forwards a Nix option. A string literal here must still fail.
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+description = "Reference to the optional tar1090 field"
+condition = "AND"
+paths = ['''(^|/)modules/nixos/ultrafeeder/container\.nix$''']
+regexTarget = "line"
+regexes = ['''^\s*TAR1090_BINGMAPSAPIKEY = cfg\.tar1090\.bingMapsApiKey;\s*$''']

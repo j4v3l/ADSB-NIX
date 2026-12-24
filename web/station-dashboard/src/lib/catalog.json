@@ -1,0 +1,2316 @@
+{
+  "fields": {
+    "name": {
+      "section": "Receiver",
+      "group": "1090 MHz · ADS-B",
+      "label": "Station name",
+      "kind": "text",
+      "pattern": "[A-Za-z0-9][A-Za-z0-9 ._-]{0,47}",
+      "hint": "Displayed on the aircraft map."
+    },
+    "sdr": {
+      "section": "Receiver",
+      "group": "1090 MHz · ADS-B",
+      "label": "1090 MHz receiver serial",
+      "kind": "text",
+      "pattern": "[A-Za-z0-9_-]{1,32}",
+      "hint": "Select a detected RTL-SDR or enter its serial, including leading zeros."
+    },
+    "ppm": {
+      "section": "Receiver",
+      "group": "1090 MHz · ADS-B",
+      "label": "Frequency correction (ppm)",
+      "kind": "number",
+      "min": -200,
+      "max": 200
+    },
+    "range": {
+      "section": "Receiver",
+      "group": "1090 MHz · ADS-B",
+      "label": "Maximum range (NM)",
+      "kind": "number",
+      "min": 10,
+      "max": 1000
+    },
+    "gain": {
+      "section": "Receiver",
+      "group": "1090 MHz · ADS-B",
+      "label": "Startup gain (dB)",
+      "kind": "text",
+      "choices": [
+        "15.7",
+        "16.6",
+        "19.7",
+        "20.7",
+        "22.9",
+        "25.4",
+        "28.0",
+        "29.7",
+        "32.8"
+      ],
+      "hint": "Autogain takes over after startup when enabled."
+    },
+    "autogain": {
+      "section": "Receiver",
+      "group": "1090 MHz · ADS-B",
+      "label": "Automatic gain control",
+      "kind": "toggle"
+    },
+    "objective": {
+      "section": "Receiver",
+      "group": "1090 MHz · ADS-B",
+      "label": "Calibration goal",
+      "kind": "text",
+      "choices": [
+        "balanced",
+        "messages",
+        "range"
+      ]
+    },
+    "interval": {
+      "section": "Receiver",
+      "group": "1090 MHz · ADS-B",
+      "label": "Sample interval (seconds)",
+      "kind": "number",
+      "min": 30,
+      "max": 3600
+    },
+    "gps": {
+      "section": "Receiver",
+      "group": "GPS and positioning",
+      "label": "Use GPS when available",
+      "kind": "toggle",
+      "hint": "Let the decoder follow GPS. It uses the encrypted fallback without a fix."
+    },
+    "distance": {
+      "section": "Receiver",
+      "group": "GPS and positioning",
+      "label": "Movement threshold (m)",
+      "hint": "Distance before the station restarts multilateration (MLAT).",
+      "kind": "number",
+      "min": 1,
+      "max": 1000
+    },
+    "dump978": {
+      "section": "Receiver",
+      "group": "978 MHz · UAT",
+      "label": "Second receiver",
+      "kind": "toggle"
+    },
+    "uatSerial": {
+      "section": "Receiver",
+      "group": "978 MHz · UAT",
+      "label": "978 MHz receiver serial",
+      "kind": "text",
+      "pattern": "[A-Za-z0-9_-]{1,32}"
+    },
+    "uatGain": {
+      "section": "Receiver",
+      "group": "978 MHz · UAT",
+      "label": "Gain (dB)",
+      "kind": "text",
+      "choices": [
+        "autogain",
+        "15.7",
+        "16.6",
+        "19.7",
+        "20.7",
+        "22.9",
+        "25.4",
+        "28.0",
+        "29.7",
+        "32.8"
+      ]
+    },
+    "uatPpm": {
+      "section": "Receiver",
+      "group": "978 MHz · UAT",
+      "label": "Frequency correction (ppm)",
+      "kind": "number",
+      "min": -200,
+      "max": 200
+    },
+    "fr24": {
+      "section": "Feeders",
+      "group": "Networks",
+      "label": "Flightradar24",
+      "kind": "toggle"
+    },
+    "piaware": {
+      "section": "Feeders",
+      "group": "Networks",
+      "label": "FlightAware",
+      "kind": "toggle"
+    },
+    "planefinder": {
+      "section": "Feeders",
+      "group": "Networks",
+      "label": "Plane Finder",
+      "kind": "toggle"
+    },
+    "airnavRadar": {
+      "section": "Feeders",
+      "group": "Networks",
+      "label": "AirNav Radar",
+      "kind": "toggle"
+    },
+    "adsbx": {
+      "section": "Feeders",
+      "group": "Networks",
+      "label": "ADS-B Exchange",
+      "kind": "toggle"
+    },
+    "opensky": {
+      "section": "Feeders",
+      "group": "Networks",
+      "label": "OpenSky Network",
+      "kind": "toggle"
+    },
+    "radarbox": {
+      "section": "Feeders",
+      "group": "Networks",
+      "label": "RadarBox",
+      "kind": "toggle"
+    },
+    "planewatch": {
+      "section": "Feeders",
+      "group": "Networks",
+      "label": "Plane.watch",
+      "kind": "toggle"
+    },
+    "adsbhub": {
+      "section": "Feeders",
+      "group": "Networks",
+      "label": "ADSBHub",
+      "kind": "toggle"
+    },
+    "planefence": {
+      "section": "Services",
+      "group": "Station applications",
+      "label": "PlaneFence",
+      "kind": "toggle"
+    },
+    "skystats": {
+      "section": "Services",
+      "group": "Station applications",
+      "label": "SkyStats",
+      "kind": "toggle"
+    },
+    "board": {
+      "section": "Services",
+      "group": "Station applications",
+      "label": "Flight Board",
+      "kind": "toggle"
+    },
+    "dozzle": {
+      "section": "Services",
+      "group": "Station applications",
+      "label": "Dozzle logs",
+      "kind": "toggle"
+    },
+    "skyfeed": {
+      "section": "Services",
+      "group": "Station applications",
+      "label": "SkyFeed Discord bot",
+      "kind": "toggle"
+    },
+    "grafana": {
+      "section": "Monitoring",
+      "group": "Metrics and health checks",
+      "label": "Grafana dashboards",
+      "kind": "toggle"
+    },
+    "retention": {
+      "section": "Monitoring",
+      "group": "Metrics and health checks",
+      "label": "Metrics retention (days)",
+      "kind": "number",
+      "min": 1,
+      "max": 365
+    },
+    "watchdog": {
+      "section": "Monitoring",
+      "group": "Metrics and health checks",
+      "label": "Watchdog",
+      "kind": "toggle"
+    },
+    "watchSeconds": {
+      "section": "Monitoring",
+      "group": "Metrics and health checks",
+      "label": "Check every (seconds)",
+      "kind": "number",
+      "min": 10,
+      "max": 3600
+    },
+    "minAircraft": {
+      "section": "Monitoring",
+      "group": "Metrics and health checks",
+      "label": "Warn below aircraft count",
+      "kind": "number",
+      "min": 0,
+      "max": 1000
+    },
+    "restart": {
+      "section": "Monitoring",
+      "group": "Metrics and health checks",
+      "label": "Recover unhealthy containers",
+      "kind": "toggle"
+    },
+    "alerts": {
+      "section": "Notifications",
+      "group": "ntfy alerts",
+      "label": "Send alerts",
+      "kind": "toggle"
+    },
+    "topic": {
+      "section": "Notifications",
+      "group": "ntfy alerts",
+      "label": "Notification topic",
+      "kind": "text",
+      "pattern": "[A-Za-z0-9_-]{1,64}"
+    },
+    "cpu": {
+      "section": "Notifications",
+      "group": "ntfy alerts",
+      "label": "CPU threshold (%)",
+      "kind": "number",
+      "min": 1,
+      "max": 99
+    },
+    "memory": {
+      "section": "AI & ML",
+      "group": "Inference and training",
+      "label": "Memory limit (GB)",
+      "kind": "number",
+      "min": 1,
+      "max": 256
+    },
+    "disk": {
+      "section": "Notifications",
+      "group": "ntfy alerts",
+      "label": "Disk threshold (%)",
+      "kind": "number",
+      "min": 1,
+      "max": 99
+    },
+    "battery": {
+      "section": "Notifications",
+      "group": "ntfy alerts",
+      "label": "Low battery (%)",
+      "kind": "number",
+      "min": 1,
+      "max": 99
+    },
+    "updateAlerts": {
+      "section": "Notifications",
+      "group": "ntfy alerts",
+      "label": "Container update alerts",
+      "kind": "toggle"
+    },
+    "backup": {
+      "section": "Backups",
+      "group": "Scheduled backups",
+      "label": "Automatic backups",
+      "kind": "toggle"
+    },
+    "schedule": {
+      "section": "Backups",
+      "group": "Scheduled backups",
+      "label": "Schedule",
+      "kind": "text",
+      "choices": [
+        "daily",
+        "weekly",
+        "monthly"
+      ]
+    },
+    "retain": {
+      "section": "Backups",
+      "group": "Scheduled backups",
+      "label": "Retention (days)",
+      "kind": "number",
+      "min": 1,
+      "max": 365
+    },
+    "history": {
+      "section": "Backups",
+      "group": "Scheduled backups",
+      "label": "Include globe history",
+      "kind": "toggle",
+      "hint": "Can add several gigabytes per backup."
+    },
+    "ml": {
+      "section": "AI & ML",
+      "group": "Inference and training",
+      "label": "ML metrics exporter",
+      "kind": "toggle"
+    },
+    "ollama": {
+      "section": "AI & ML",
+      "group": "Inference and training",
+      "label": "Ollama",
+      "kind": "toggle"
+    },
+    "model": {
+      "section": "AI & ML",
+      "group": "Inference and training",
+      "label": "Assistant model",
+      "kind": "text",
+      "choices": [
+        "qwen3:0.6b",
+        "qwen2.5:0.5b",
+        "qwen2.5:3b"
+      ]
+    },
+    "autoPull": {
+      "section": "AI & ML",
+      "group": "Inference and training",
+      "label": "Download missing models",
+      "kind": "toggle"
+    },
+    "cpus": {
+      "section": "AI & ML",
+      "group": "Inference and training",
+      "label": "CPU limit",
+      "kind": "number",
+      "min": 1,
+      "max": 64
+    },
+    "assistant": {
+      "section": "AI & ML",
+      "group": "Inference and training",
+      "label": "Station assistant",
+      "kind": "toggle"
+    },
+    "collect": {
+      "section": "AI & ML",
+      "group": "Inference and training",
+      "label": "Collect training samples",
+      "kind": "toggle"
+    },
+    "ai": {
+      "section": "AI & ML",
+      "group": "Inference and training",
+      "label": "AI metrics exporter",
+      "kind": "toggle"
+    },
+    "wud": {
+      "section": "Updates",
+      "group": "Container policy",
+      "label": "Watch for new versions",
+      "kind": "toggle"
+    },
+    "pull": {
+      "section": "Updates",
+      "group": "Container policy",
+      "label": "Pull policy",
+      "kind": "text",
+      "choices": [
+        "always",
+        "missing",
+        "never"
+      ],
+      "hint": "Always checks the registry on restart. Missing uses available local images."
+    },
+    "image_ultrafeeder": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "ultrafeeder",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder · tag or sha256 digest"
+    },
+    "image_fr24": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "Flightradar24",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-flightradar24",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-flightradar24 · tag or sha256 digest"
+    },
+    "image_piaware": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "FlightAware",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-piaware",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-piaware · tag or sha256 digest"
+    },
+    "image_planefinder": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "Plane Finder",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-planefinder",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-planefinder · tag or sha256 digest"
+    },
+    "image_airnavRadar": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "AirNav Radar",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-airnavradar",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-airnavradar · tag or sha256 digest"
+    },
+    "image_planefence": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "planefence",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-planefence",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-planefence · tag or sha256 digest"
+    },
+    "image_skystats": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "skystats",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "ghcr.io/tomcarman/skystats",
+      "hint": "ghcr.io/tomcarman/skystats · tag or sha256 digest"
+    },
+    "image_skystatsDb": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "skystatsDb",
+      "kind": "text",
+      "pattern": "(17|sha256:[a-f0-9]{64})",
+      "repository": "postgres",
+      "hint": "Use PostgreSQL 17 or its pinned digest. Major upgrades require migration."
+    },
+    "image_dump978": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "dump978",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-dump978",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-dump978 · tag or sha256 digest"
+    },
+    "image_opensky": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "OpenSky Network",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-opensky-network",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-opensky-network · tag or sha256 digest"
+    },
+    "image_radarbox": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "RadarBox",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-radarbox",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-radarbox · tag or sha256 digest"
+    },
+    "image_planewatch": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "Plane.watch",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "ghcr.io/plane-watch/docker-plane-watch",
+      "hint": "ghcr.io/plane-watch/docker-plane-watch · tag or sha256 digest"
+    },
+    "image_adsbhub": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "ADSBHub",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-adsbhub",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-adsbhub · tag or sha256 digest"
+    },
+    "image_dozzle": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "dozzle",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "amir20/dozzle",
+      "hint": "amir20/dozzle · tag or sha256 digest"
+    },
+    "image_wud": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "wud",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "getwud/wud",
+      "hint": "getwud/wud · tag or sha256 digest"
+    },
+    "image_ntfy": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "ntfy",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "binwiederhier/ntfy",
+      "hint": "binwiederhier/ntfy · tag or sha256 digest"
+    },
+    "image_ollama": {
+      "section": "Updates",
+      "group": "Image versions",
+      "label": "ollama",
+      "kind": "text",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "repository": "ollama/ollama",
+      "hint": "ollama/ollama · tag or sha256 digest"
+    },
+    "memoryAlert": {
+      "section": "Notifications",
+      "group": "ntfy alerts",
+      "label": "Memory threshold (%)",
+      "kind": "number",
+      "min": 1,
+      "max": 99
+    },
+    "adsbfi": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "ADSB.fi",
+      "kind": "toggle",
+      "default": false
+    },
+    "mlat_adsbfi": {
+      "section": "Feeders",
+      "group": "Multilateration",
+      "label": "ADSB.fi MLAT",
+      "kind": "toggle",
+      "default": true
+    },
+    "adsblol": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "ADSB.lol",
+      "kind": "toggle",
+      "default": false
+    },
+    "mlat_adsblol": {
+      "section": "Feeders",
+      "group": "Multilateration",
+      "label": "ADSB.lol MLAT",
+      "kind": "toggle",
+      "default": true
+    },
+    "airplanes": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "Airplanes.live",
+      "kind": "toggle",
+      "default": false
+    },
+    "mlat_airplanes": {
+      "section": "Feeders",
+      "group": "Multilateration",
+      "label": "Airplanes.live MLAT",
+      "kind": "toggle",
+      "default": true
+    },
+    "planespotters": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "Planespotters",
+      "kind": "toggle",
+      "default": false
+    },
+    "mlat_planespotters": {
+      "section": "Feeders",
+      "group": "Multilateration",
+      "label": "Planespotters MLAT",
+      "kind": "toggle",
+      "default": true
+    },
+    "airtraffic": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "The Air Traffic",
+      "kind": "toggle",
+      "default": false
+    },
+    "mlat_airtraffic": {
+      "section": "Feeders",
+      "group": "Multilateration",
+      "label": "The Air Traffic MLAT",
+      "kind": "toggle",
+      "default": true
+    },
+    "mlat_adsbx": {
+      "section": "Feeders",
+      "group": "Multilateration",
+      "label": "ADS-B Exchange MLAT",
+      "kind": "toggle",
+      "default": true
+    },
+    "avdelphi": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "AVDelphi",
+      "kind": "toggle",
+      "default": false
+    },
+    "flyitaly": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "Fly Italy ADSB",
+      "kind": "toggle",
+      "default": false
+    },
+    "mlat_flyitaly": {
+      "section": "Feeders",
+      "group": "Multilateration",
+      "label": "Fly Italy ADSB MLAT",
+      "kind": "toggle",
+      "default": false
+    },
+    "aussieadsb": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "AussieADSB",
+      "kind": "toggle",
+      "default": false
+    },
+    "mlat_aussieadsb": {
+      "section": "Feeders",
+      "group": "Multilateration",
+      "label": "AussieADSB MLAT",
+      "kind": "toggle",
+      "default": false
+    },
+    "aussiePort": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "AussieADSB assigned port",
+      "kind": "number",
+      "default": 0,
+      "min": 0,
+      "max": 65535
+    },
+    "adsbitalia": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "ADSBItalia",
+      "kind": "toggle",
+      "default": false
+    },
+    "mlat_adsbitalia": {
+      "section": "Feeders",
+      "group": "Multilateration",
+      "label": "ADSBItalia MLAT",
+      "kind": "toggle",
+      "default": false
+    },
+    "planetrack": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "PlaneTrack",
+      "kind": "toggle",
+      "default": false
+    },
+    "mlat_planetrack": {
+      "section": "Feeders",
+      "group": "Multilateration",
+      "label": "PlaneTrack MLAT",
+      "kind": "toggle",
+      "default": false
+    },
+    "skydex": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "Skydex",
+      "kind": "toggle",
+      "default": false
+    },
+    "mlat_skydex": {
+      "section": "Feeders",
+      "group": "Multilateration",
+      "label": "Skydex MLAT",
+      "kind": "toggle",
+      "default": false
+    },
+    "mapflights": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "map.flights",
+      "kind": "toggle",
+      "default": false
+    },
+    "avioadsb": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "AvioADSB",
+      "kind": "toggle",
+      "default": false
+    },
+    "mlat_avioadsb": {
+      "section": "Feeders",
+      "group": "Multilateration",
+      "label": "AvioADSB MLAT",
+      "kind": "toggle",
+      "default": false
+    },
+    "planedata": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "planedata.io",
+      "kind": "toggle",
+      "default": false
+    },
+    "mlat_planedata": {
+      "section": "Feeders",
+      "group": "Multilateration",
+      "label": "planedata.io MLAT",
+      "kind": "toggle",
+      "default": false
+    },
+    "ulster": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "Ulster Radar",
+      "kind": "toggle",
+      "default": false
+    },
+    "mlat_ulster": {
+      "section": "Feeders",
+      "group": "Multilateration",
+      "label": "Ulster Radar MLAT",
+      "kind": "toggle",
+      "default": false
+    },
+    "squawk": {
+      "section": "Feeders",
+      "group": "Direct networks",
+      "label": "Squawk",
+      "kind": "toggle",
+      "default": false
+    },
+    "radarvirtuel": {
+      "section": "Feeders",
+      "group": "Feeders",
+      "label": "RadarVirtuel",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_radarvirtuel": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "RadarVirtuel",
+      "kind": "text",
+      "default": "sha256:e4094bf0db6b69e6a6f184bb5dc7b5fef39e4484798b18ee7d43d07f31e752a5",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-radarvirtuel",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-radarvirtuel · tag or sha256 digest"
+    },
+    "radar1090": {
+      "section": "Feeders",
+      "group": "Feeders",
+      "label": "Radar1090 UK",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_radar1090": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "Radar1090 UK",
+      "kind": "text",
+      "default": "sha256:74088552a75be0f4947773f343be51d6725a64d1fde01f549cde01a6bdb543ca",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-radar1090",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-radar1090 · tag or sha256 digest"
+    },
+    "radar1090Secure": {
+      "section": "Feeders",
+      "group": "Setup",
+      "label": "Use the issued passphrase",
+      "kind": "toggle",
+      "default": false
+    },
+    "sdrmap": {
+      "section": "Feeders",
+      "group": "Feeders",
+      "label": "SDR Map",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_sdrmap": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "SDR Map",
+      "kind": "text",
+      "default": "sha256:31e0812e4ffa2a91e866f56d39483b11f8aac989ab59c94e753ee4c33696f226",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-sdrmap",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-sdrmap · tag or sha256 digest"
+    },
+    "sdrmapMlat": {
+      "section": "Feeders",
+      "group": "Setup",
+      "label": "SDR Map MLAT",
+      "kind": "toggle",
+      "default": false
+    },
+    "vrs": {
+      "section": "Applications",
+      "group": "Air traffic",
+      "label": "Virtual Radar Server",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_vrs": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "Virtual Radar Server",
+      "kind": "text",
+      "default": "sha256:36751c2ba07ec5047ecf0b052198bc624b7c6742b5266d8c9e1d0ea5573ab440",
+      "repository": "ghcr.io/sdr-enthusiasts/vrs",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/vrs · tag or sha256 digest"
+    },
+    "planealert": {
+      "section": "Applications",
+      "group": "Air traffic",
+      "label": "Plane-Alert database",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_planealert": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "Plane-Alert database",
+      "kind": "text",
+      "default": "sha256:f60b3454677c93946121a7079573d4290ad013d63d7d118f04a6e112566dd194",
+      "repository": "ghcr.io/sdr-enthusiasts/plane-alert-db-web",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/plane-alert-db-web · tag or sha256 digest"
+    },
+    "screenshot": {
+      "section": "Applications",
+      "group": "Air traffic",
+      "label": "Map snapshots",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_screenshot": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "Map snapshots",
+      "kind": "text",
+      "default": "sha256:c94be0fada22296773f1badbc6c16056c7d2f0fe4830016f34f120b5f48790db",
+      "repository": "ghcr.io/sdr-enthusiasts/browser-screenshot-service",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/browser-screenshot-service · tag or sha256 digest"
+    },
+    "tar1090": {
+      "section": "Applications",
+      "group": "Air traffic",
+      "label": "Secondary map",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_tar1090": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "Secondary map",
+      "kind": "text",
+      "default": "sha256:847758b6821073e659134fd7d10f32fbf937b9b7dc699276ace0bde087c57b38",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-tar1090",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-tar1090 · tag or sha256 digest"
+    },
+    "api2sbs": {
+      "section": "Applications",
+      "group": "Air traffic",
+      "label": "API2SBS",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_api2sbs": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "API2SBS",
+      "kind": "text",
+      "default": "sha256:e6ee7348bd550282595ae63990125ce3c72a19aedcdad597f0699f86e5fd01e2",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-api2sbs",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-api2sbs · tag or sha256 digest"
+    },
+    "apiProvider": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "Data provider",
+      "kind": "text",
+      "default": "Airplanes.live",
+      "choices": [
+        "Airplanes.live",
+        "ADSB.fi"
+      ]
+    },
+    "apiRadius": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "Search radius (NM)",
+      "kind": "number",
+      "default": 50,
+      "min": 1,
+      "max": 250
+    },
+    "telegraf": {
+      "section": "Applications",
+      "group": "Operations",
+      "label": "Telegraf ADS-B",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_telegraf": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "Telegraf ADS-B",
+      "kind": "text",
+      "default": "sha256:a308d3af3944be49339a9d3f7ae259e2b4bcf90ca99b0046e984b638548387e8",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-telegraf-adsb",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-telegraf-adsb · tag or sha256 digest"
+    },
+    "acarshub": {
+      "section": "Applications",
+      "group": "Aircraft messages",
+      "label": "ACARS Hub",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_acarshub": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "ACARS Hub",
+      "kind": "text",
+      "default": "sha256:db56129b57f356649ea8bfc43cac6c673d326711bcf35df9ca573e4e91fa2ad0",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-acarshub",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-acarshub · tag or sha256 digest"
+    },
+    "acarsrouter": {
+      "section": "Applications",
+      "group": "Aircraft messages",
+      "label": "ACARS Router",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_acarsrouter": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "ACARS Router",
+      "kind": "text",
+      "default": "sha256:f90f0f84c08a800f5f2f41ec735c0ec42afde8df39a068bc57f5517c8098136b",
+      "repository": "ghcr.io/sdr-enthusiasts/acars_router",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/acars_router · tag or sha256 digest"
+    },
+    "acarsbridge": {
+      "section": "Applications",
+      "group": "Aircraft messages",
+      "label": "ACARS Bridge",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_acarsbridge": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "ACARS Bridge",
+      "kind": "text",
+      "default": "sha256:dd9b526deeb072b1045d8cc7ebfc20db51fdf2b95db3bb87871b959a5fd15202",
+      "repository": "ghcr.io/sdr-enthusiasts/acars-bridge",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/acars-bridge · tag or sha256 digest"
+    },
+    "bridgeHost": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "Remote decoder host",
+      "kind": "text",
+      "default": "unassigned",
+      "pattern": "[A-Za-z0-9]([A-Za-z0-9.-]{0,125}[A-Za-z0-9])?",
+      "hint": "Enter the receiver hostname or IPv4 address, without a scheme or port."
+    },
+    "bridgePort": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "Remote decoder port",
+      "kind": "number",
+      "default": 15550,
+      "min": 1,
+      "max": 65535
+    },
+    "bridgeProtocol": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "Source protocol",
+      "kind": "text",
+      "default": "tcp",
+      "choices": [
+        "tcp",
+        "zmq"
+      ]
+    },
+    "bridgeFormat": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "Message format",
+      "kind": "text",
+      "default": "ACARS",
+      "choices": [
+        "ACARS",
+        "VDLM2",
+        "HFDL",
+        "IMSL",
+        "IRDM",
+        "XNG"
+      ]
+    },
+    "acarsdecSerial": {
+      "section": "Applications",
+      "group": "acarsdec",
+      "label": "acarsdec receiver",
+      "kind": "text",
+      "default": "unassigned",
+      "pattern": "[A-Za-z0-9_-]{1,64}",
+      "hint": "Select a receiver or type its serial. A tuner can only run one decoder."
+    },
+    "acarsdec": {
+      "section": "Applications",
+      "group": "Aircraft messages",
+      "label": "acarsdec",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_acarsdec": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "acarsdec",
+      "kind": "text",
+      "default": "sha256:674fedb392b634e0d9c83c4c9f8acc7fe5f9ac0546821a1dfd138f4d38f8a0d2",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-acarsdec",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-acarsdec · tag or sha256 digest"
+    },
+    "acarsChannels": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "ACARS channels (MHz)",
+      "kind": "text",
+      "default": "130.025 130.450 131.125 131.550",
+      "pattern": "[0-9]{1,10}([.][0-9]{1,6})?( [0-9]{1,10}([.][0-9]{1,6})?){0,31}",
+      "frequency": [
+        118,
+        137
+      ],
+      "hint": "Separate multiple channels with a space."
+    },
+    "dumpvdl2Serial": {
+      "section": "Applications",
+      "group": "dumpvdl2",
+      "label": "dumpvdl2 receiver",
+      "kind": "text",
+      "default": "unassigned",
+      "pattern": "[A-Za-z0-9_-]{1,64}",
+      "hint": "Select a receiver or type its serial. A tuner can only run one decoder."
+    },
+    "dumpvdl2": {
+      "section": "Applications",
+      "group": "Aircraft messages",
+      "label": "dumpvdl2",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_dumpvdl2": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "dumpvdl2",
+      "kind": "text",
+      "default": "sha256:8df31f526a9c30da0931970053802d7a9e0f1e0a1d21e91ad55f3036b94409a6",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-dumpvdl2",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-dumpvdl2 · tag or sha256 digest"
+    },
+    "vdlChannels": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "VDL2 channels (MHz)",
+      "kind": "text",
+      "default": "136.725 136.875 136.975",
+      "pattern": "[0-9]{1,10}([.][0-9]{1,6})?( [0-9]{1,10}([.][0-9]{1,6})?){0,31}",
+      "frequency": [
+        118,
+        137
+      ],
+      "hint": "Separate multiple channels with a space."
+    },
+    "dumphfdlSerial": {
+      "section": "Applications",
+      "group": "dumphfdl",
+      "label": "dumphfdl receiver",
+      "kind": "text",
+      "default": "unassigned",
+      "pattern": "(unassigned|[a-fA-F0-9]{1,16})",
+      "hint": "Use the hexadecimal serial without the Airspy prefix or 0x."
+    },
+    "dumphfdl": {
+      "section": "Applications",
+      "group": "Aircraft messages",
+      "label": "dumphfdl",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_dumphfdl": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "dumphfdl",
+      "kind": "text",
+      "default": "sha256:4d30ab8f55e6cad2bbc1f40247f6242df08071665bb9df11eae3a75c636efcd2",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-dumphfdl",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-dumphfdl · tag or sha256 digest"
+    },
+    "hfdlChannels": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "HFDL channels (kHz)",
+      "kind": "text",
+      "default": "10081 10084",
+      "pattern": "[0-9]{1,10}([.][0-9]{1,6})?( [0-9]{1,10}([.][0-9]{1,6})?){0,31}",
+      "frequency": [
+        2000,
+        30000
+      ],
+      "hint": "Separate multiple channels with a space."
+    },
+    "hfdlobserver": {
+      "section": "Applications",
+      "group": "Aircraft messages",
+      "label": "HFDL Observer",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_hfdlobserver": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "HFDL Observer",
+      "kind": "text",
+      "default": "sha256:419f7eb17ec7b77ebf20771198832c2b0d98d748528bc149d94102cd95cb1ab9",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-hfdlobserver",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-hfdlobserver · tag or sha256 digest"
+    },
+    "observerHost": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "Web-888 host",
+      "kind": "text",
+      "default": "unassigned",
+      "pattern": "[A-Za-z0-9]([A-Za-z0-9.-]{0,125}[A-Za-z0-9])?",
+      "hint": "Enter the receiver hostname or IPv4 address, without a scheme or port."
+    },
+    "observerPort": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "Web-888 port",
+      "kind": "number",
+      "default": 8073,
+      "min": 1,
+      "max": 65535
+    },
+    "observerCount": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "Receiver channels",
+      "kind": "number",
+      "default": 1,
+      "min": 1,
+      "max": 13
+    },
+    "xngSerial": {
+      "section": "Applications",
+      "group": "XNG",
+      "label": "XNG receiver",
+      "kind": "text",
+      "default": "unassigned",
+      "pattern": "[A-Za-z0-9_-]{1,64}",
+      "hint": "Select a receiver or type its serial. A tuner can only run one decoder."
+    },
+    "xng": {
+      "section": "Applications",
+      "group": "Aircraft messages",
+      "label": "XNG",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_xng": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "XNG",
+      "kind": "text",
+      "default": "sha256:d113fa4f6013c09749b0f57a7ee7699a26b80babd9d500596ef1dff04bf6ef1f",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-xng",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-xng · tag or sha256 digest"
+    },
+    "xngMode": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "XNG mode",
+      "kind": "text",
+      "default": "acars",
+      "choices": [
+        "acars",
+        "vdl2",
+        "hfdl",
+        "aero",
+        "aero-c",
+        "adsb",
+        "uat",
+        "ads-l"
+      ]
+    },
+    "xngChannels": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "XNG channels (MHz)",
+      "kind": "text",
+      "default": "131.550",
+      "pattern": "[0-9]{1,10}([.][0-9]{1,6})?( [0-9]{1,10}([.][0-9]{1,6})?){0,31}",
+      "frequency": [
+        0.01,
+        2000
+      ],
+      "hint": "Separate multiple channels with a space."
+    },
+    "sdrreceiverSerial": {
+      "section": "Applications",
+      "group": "SDRReceiver",
+      "label": "SDRReceiver receiver",
+      "kind": "text",
+      "default": "unassigned",
+      "pattern": "[A-Za-z0-9_-]{1,64}",
+      "hint": "Select a receiver or type its serial. A tuner can only run one decoder."
+    },
+    "sdrreceiver": {
+      "section": "Applications",
+      "group": "Satellite",
+      "label": "SDRReceiver",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_sdrreceiver": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "SDRReceiver",
+      "kind": "text",
+      "default": "sha256:1378f8bf860becb73ed5f1bae32acde746d194ec1239114ca8bf940d5a02af37",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-sdrreceiver",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-sdrreceiver · tag or sha256 digest"
+    },
+    "satelliteChannel": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "Aero downlink (Hz)",
+      "kind": "number",
+      "default": 1545000000,
+      "min": 1525000000,
+      "max": 1559000000
+    },
+    "jaero": {
+      "section": "Applications",
+      "group": "Satellite",
+      "label": "JAERO",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_jaero": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "JAERO",
+      "kind": "text",
+      "default": "sha256:d4675ea1dbace1509b999d728446c708bb349bd0e96fb06af3aa3116b5d6e028",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-jaero",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-jaero · tag or sha256 digest"
+    },
+    "jaeroHost": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "Audio source",
+      "kind": "text",
+      "default": "sdrreceiver",
+      "pattern": "[A-Za-z0-9]([A-Za-z0-9.-]{0,125}[A-Za-z0-9])?"
+    },
+    "jaeroPort": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "ZMQ port",
+      "kind": "number",
+      "default": 6003,
+      "min": 1,
+      "max": 65535
+    },
+    "jaeroTopics": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "VFO topics",
+      "kind": "number",
+      "default": 1,
+      "min": 1,
+      "max": 25
+    },
+    "airbandSerial": {
+      "section": "Applications",
+      "group": "RTLSDR-Airband",
+      "label": "RTLSDR-Airband receiver",
+      "kind": "text",
+      "default": "unassigned",
+      "pattern": "[A-Za-z0-9_-]{1,64}",
+      "hint": "Select a receiver or type its serial. A tuner can only run one decoder."
+    },
+    "airband": {
+      "section": "Applications",
+      "group": "Airband audio",
+      "label": "RTLSDR-Airband",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_airband": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "RTLSDR-Airband",
+      "kind": "text",
+      "default": "sha256:232f786bfde60ca35739ad3cddf4789ade3b4915e7b8e88afd6918741440b723",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-rtlsdrairband",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-rtlsdrairband · tag or sha256 digest"
+    },
+    "audioChannels": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "Airband channels (MHz)",
+      "kind": "text",
+      "default": "123.9",
+      "pattern": "[0-9]{1,10}([.][0-9]{1,6})?( [0-9]{1,10}([.][0-9]{1,6})?){0,31}",
+      "frequency": [
+        118,
+        137
+      ],
+      "hint": "Separate multiple channels with a space."
+    },
+    "airspySerial": {
+      "section": "Applications",
+      "group": "Airspy ADS-B",
+      "label": "Airspy ADS-B receiver",
+      "kind": "text",
+      "default": "unassigned",
+      "pattern": "(unassigned|[a-fA-F0-9]{1,16})",
+      "hint": "Use the hexadecimal serial without the Airspy prefix or 0x."
+    },
+    "airspy": {
+      "section": "Applications",
+      "group": "Receiver inputs",
+      "label": "Airspy ADS-B",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_airspy": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "Airspy ADS-B",
+      "kind": "text",
+      "default": "sha256:9833dc373442381e074a6dcdf91d04d7bd1b1c0a7f9c2ed993881c5ed549719b",
+      "repository": "ghcr.io/sdr-enthusiasts/airspy_adsb",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/airspy_adsb · tag or sha256 digest"
+    },
+    "sdrplaySerial": {
+      "section": "Applications",
+      "group": "SDRplay Beast1090",
+      "label": "SDRplay Beast1090 receiver",
+      "kind": "text",
+      "default": "unassigned",
+      "pattern": "[A-Za-z0-9_-]{1,64}",
+      "hint": "Select a receiver or type its serial. A tuner can only run one decoder."
+    },
+    "sdrplay": {
+      "section": "Applications",
+      "group": "Receiver inputs",
+      "label": "SDRplay Beast1090",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_sdrplay": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "SDRplay Beast1090",
+      "kind": "text",
+      "default": "sha256:f0d351a610c65e04976610f82319134f858d05698f4e545fbe75f26ee7b163de",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-sdrplay-beast1090",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-sdrplay-beast1090 · tag or sha256 digest"
+    },
+    "sdrplayLicense": {
+      "section": "Applications",
+      "group": "Setup",
+      "label": "I accept the SDRplay API licence",
+      "kind": "toggle",
+      "default": false
+    },
+    "beastSerial": {
+      "section": "Applications",
+      "group": "Beast Splitter",
+      "label": "Beast Splitter receiver",
+      "kind": "text",
+      "default": "unassigned",
+      "pattern": "[A-Za-z0-9_-]{1,64}",
+      "hint": "Confirm the adapter belongs to a Mode-S Beast. Other FTDI serial adapters share its USB ID."
+    },
+    "beast": {
+      "section": "Applications",
+      "group": "Receiver inputs",
+      "label": "Beast Splitter",
+      "kind": "toggle",
+      "default": false
+    },
+    "image_beast": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "Beast Splitter",
+      "kind": "text",
+      "default": "sha256:0e1e19742562dd5f9dbbc8271d9bffb04a6313a9c75dc8eb8e6166c204bc1003",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-beast-splitter",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-beast-splitter · tag or sha256 digest"
+    },
+    "network1090": {
+      "section": "Receiver",
+      "group": "Network receiver",
+      "label": "Network Beast input",
+      "hint": "Replaces the local 1090 MHz input and pauses RTL autogain. The 978 MHz receiver is independent.",
+      "kind": "toggle",
+      "default": false
+    },
+    "beastHost": {
+      "section": "Receiver",
+      "group": "Network receiver",
+      "label": "Beast source host",
+      "kind": "text",
+      "default": "unassigned",
+      "pattern": "[A-Za-z0-9]([A-Za-z0-9.-]{0,125}[A-Za-z0-9])?",
+      "hint": "Enter the receiver hostname or IPv4 address, without a scheme or port."
+    },
+    "beastPort": {
+      "section": "Receiver",
+      "group": "Network receiver",
+      "label": "Beast source port",
+      "kind": "number",
+      "default": 30005,
+      "min": 1,
+      "max": 65535
+    },
+    "image_sdreSkyStats": {
+      "section": "Updates",
+      "group": "Aviation images",
+      "label": "SDR-E SkyStats",
+      "kind": "text",
+      "default": "sha256:0dce60496fa42b9e42caa353851223053e18cb023355340b702717b446e06f70",
+      "repository": "ghcr.io/sdr-enthusiasts/docker-skystats",
+      "pattern": "([A-Za-z0-9_][A-Za-z0-9_.-]{0,126}|sha256:[a-f0-9]{64})",
+      "hint": "ghcr.io/sdr-enthusiasts/docker-skystats · tag or sha256 digest"
+    },
+    "sdreSkyStats": {
+      "section": "Services",
+      "group": "Station applications",
+      "label": "SDR-E SkyStats image",
+      "kind": "toggle",
+      "default": false,
+      "hint": "Beta. First start backs up and copies the current database. Each image keeps separate history. Switching back restores the original history."
+    },
+    "radarvirtuelMlat": {
+      "section": "Feeders",
+      "group": "Setup",
+      "label": "RadarVirtuel MLAT",
+      "kind": "toggle",
+      "default": false
+    },
+    "radarvirtuelLabel": {
+      "section": "Feeders",
+      "group": "Setup",
+      "label": "Station label",
+      "kind": "text",
+      "default": "auto",
+      "pattern": "[A-Za-z0-9_.-]{1,48}",
+      "hint": "Keep auto to use the nearest airport, or enter a RadarVirtuel station label."
+    }
+  },
+  "feeds": {
+    "fr24": [
+      "Flightradar24",
+      "fr24feed",
+      "FR",
+      "#e49b00",
+      "https://www.flightradar24.com/share-your-data",
+      "adsb_fr24_key"
+    ],
+    "piaware": [
+      "FlightAware",
+      "piaware",
+      "FA",
+      "#116bb8",
+      "https://www.flightaware.com/adsb/piaware/",
+      "adsb_piaware_feeder_id"
+    ],
+    "planefinder": [
+      "Plane Finder",
+      "planefinder",
+      "PF",
+      "#b03451",
+      "https://planefinder.net/sharing/",
+      "adsb_planefinder_share_code"
+    ],
+    "airnavRadar": [
+      "AirNav Radar",
+      "airnavradar",
+      "AN",
+      "#008980",
+      "https://www.airnavradar.com/",
+      "adsb_airnav_sharing_key"
+    ],
+    "adsbx": [
+      "ADS-B Exchange",
+      "ultrafeeder",
+      "AX",
+      "#4353ae",
+      "https://www.adsbexchange.com/feed/",
+      "adsb_ultrafeeder_uuid"
+    ],
+    "opensky": [
+      "OpenSky Network",
+      "opensky",
+      "OS",
+      "#5671a5",
+      "https://opensky-network.org/",
+      "adsb_opensky_username",
+      "adsb_opensky_serial"
+    ],
+    "radarbox": [
+      "RadarBox",
+      "radarbox",
+      "RB",
+      "#9b4cab",
+      "https://www.airnavradar.com/",
+      "adsb_radarbox_sharing_key"
+    ],
+    "planewatch": [
+      "Plane.watch",
+      "planewatch",
+      "PW",
+      "#e3591d",
+      "https://plane.watch/",
+      "adsb_planewatch_api_key"
+    ],
+    "adsbhub": [
+      "ADSBHub",
+      "adsbhub",
+      "AH",
+      "#288471",
+      "https://www.adsbhub.org/",
+      "adsb_adsbhub_client_key"
+    ],
+    "adsbfi": [
+      "ADSB.fi",
+      "ultrafeeder",
+      "AD",
+      "#457984",
+      "https://adsb.fi/"
+    ],
+    "adsblol": [
+      "ADSB.lol",
+      "ultrafeeder",
+      "AD",
+      "#457984",
+      "https://adsb.lol/"
+    ],
+    "airplanes": [
+      "Airplanes.live",
+      "ultrafeeder",
+      "AI",
+      "#457984",
+      "https://airplanes.live/"
+    ],
+    "planespotters": [
+      "Planespotters",
+      "ultrafeeder",
+      "PL",
+      "#457984",
+      "https://www.planespotters.net/"
+    ],
+    "airtraffic": [
+      "The Air Traffic",
+      "ultrafeeder",
+      "AI",
+      "#457984",
+      "https://theairtraffic.com/"
+    ],
+    "avdelphi": [
+      "AVDelphi",
+      "ultrafeeder",
+      "AV",
+      "#457984",
+      "https://www.avdelphi.com/"
+    ],
+    "flyitaly": [
+      "Fly Italy ADSB",
+      "ultrafeeder",
+      "FL",
+      "#457984",
+      "https://www.flyitalyadsb.com/"
+    ],
+    "aussieadsb": [
+      "AussieADSB",
+      "ultrafeeder",
+      "AU",
+      "#457984",
+      "https://aussieadsb.com/"
+    ],
+    "adsbitalia": [
+      "ADSBItalia",
+      "ultrafeeder",
+      "AD",
+      "#457984",
+      "https://adsbitalia.it/"
+    ],
+    "planetrack": [
+      "PlaneTrack",
+      "ultrafeeder",
+      "PL",
+      "#457984",
+      "https://planetrack.ai/"
+    ],
+    "skydex": [
+      "Skydex",
+      "ultrafeeder",
+      "SK",
+      "#457984",
+      "https://skydex.online/",
+      "adsb_skydex_uuid"
+    ],
+    "mapflights": [
+      "map.flights",
+      "ultrafeeder",
+      "MA",
+      "#457984",
+      "https://map.flights/stations/build"
+    ],
+    "avioadsb": [
+      "AvioADSB",
+      "ultrafeeder",
+      "AV",
+      "#457984",
+      "https://avioadsb.org/"
+    ],
+    "planedata": [
+      "planedata.io",
+      "ultrafeeder",
+      "PL",
+      "#457984",
+      "https://planedata.io/"
+    ],
+    "ulster": [
+      "Ulster Radar",
+      "ultrafeeder",
+      "UL",
+      "#457984",
+      "https://ulsterradar.com/receiver-setup"
+    ],
+    "squawk": [
+      "Squawk",
+      "ultrafeeder",
+      "SQ",
+      "#457984",
+      "https://getsquawk.app/feed"
+    ],
+    "radarvirtuel": [
+      "RadarVirtuel",
+      "radarvirtuel",
+      "RV",
+      "#4765ba",
+      "https://www.radarvirtuel.com/",
+      "adsb_rv_name",
+      "adsb_rv_email"
+    ],
+    "radar1090": [
+      "Radar1090 UK",
+      "radar1090",
+      "UK",
+      "#417a98",
+      "https://www.1090mhz.uk/",
+      "adsb_radar1090_key"
+    ],
+    "sdrmap": [
+      "SDR Map",
+      "sdrmap",
+      "SM",
+      "#358272",
+      "https://sdrmap.org/",
+      "adsb_sdrmap_user",
+      "adsb_sdrmap_password"
+    ]
+  },
+  "secrets": {
+    "adsb_location_latitude": "Latitude",
+    "adsb_location_longitude": "Longitude",
+    "adsb_location_altitude_meters": "Altitude (m)",
+    "adsb_ultrafeeder_uuid": "Ultrafeeder UUID",
+    "adsb_fr24_key": "Flightradar24 sharing key",
+    "adsb_piaware_feeder_id": "FlightAware feeder ID",
+    "adsb_planefinder_share_code": "Plane Finder share code",
+    "adsb_airnav_sharing_key": "AirNav sharing key",
+    "adsb_opensky_username": "OpenSky username",
+    "adsb_opensky_serial": "OpenSky serial",
+    "adsb_radarbox_sharing_key": "RadarBox sharing key",
+    "adsb_planewatch_api_key": "Plane.watch API key",
+    "adsb_adsbhub_client_key": "ADSBHub client key",
+    "adsb_skystats_db_password": "SkyStats database password",
+    "adsb_influxdb_token": "InfluxDB token",
+    "discord_token": "Discord bot token",
+    "adsb_skydex_uuid": "Skydex station UUID",
+    "adsb_rv_name": "RadarVirtuel contributor name",
+    "adsb_rv_email": "RadarVirtuel email",
+    "adsb_radar1090_key": "Radar1090 sharing key",
+    "adsb_radar1090_hmac": "Radar1090 passphrase",
+    "adsb_sdrmap_user": "SDR Map username",
+    "adsb_sdrmap_password": "SDR Map password",
+    "adsb_vrs_password": "Virtual Radar Server admin password",
+    "adsb_icecast_password": "Icecast admin password",
+    "adsb_sdrx_password": "SDRReceiver remote desktop password",
+    "adsb_jaero_password": "JAERO remote desktop password"
+  },
+  "direct": {
+    "adsbfi": {
+      "host": "feed.adsb.fi",
+      "port": 30004,
+      "legacy": true,
+      "mlatHost": "feed.adsb.fi",
+      "mlatPort": 31090,
+      "resultPort": 39000
+    },
+    "adsblol": {
+      "host": "in.adsb.lol",
+      "port": 30004,
+      "legacy": true,
+      "mlatHost": "in.adsb.lol",
+      "mlatPort": 31090,
+      "resultPort": 39001
+    },
+    "airplanes": {
+      "host": "feed.airplanes.live",
+      "port": 30004,
+      "legacy": true,
+      "mlatHost": "feed.airplanes.live",
+      "mlatPort": 31090,
+      "resultPort": 39002
+    },
+    "planespotters": {
+      "host": "feed.planespotters.net",
+      "port": 30004,
+      "legacy": true,
+      "mlatHost": "mlat.planespotters.net",
+      "mlatPort": 31090,
+      "resultPort": 39003
+    },
+    "airtraffic": {
+      "host": "feed.theairtraffic.com",
+      "port": 30004,
+      "legacy": true,
+      "mlatHost": "feed.theairtraffic.com",
+      "mlatPort": 31090,
+      "resultPort": 39004
+    },
+    "adsbx": {
+      "host": "feed1.adsbexchange.com",
+      "port": 30004,
+      "mlatHost": "feed.adsbexchange.com",
+      "mlatPort": 31090,
+      "resultPort": 39008
+    },
+    "avdelphi": {
+      "host": "data.avdelphi.com",
+      "port": 24999
+    },
+    "flyitaly": {
+      "host": "dati.flyitalyadsb.com",
+      "port": 4905,
+      "mlatHost": "dati.flyitalyadsb.com",
+      "mlatPort": 30100,
+      "resultPort": 39005
+    },
+    "aussieadsb": {
+      "host": "aussieadsb.com",
+      "port": 0,
+      "note": "Australia and Oceania only. Register first and enter the port assigned to your receiver.",
+      "mlatHost": "aussieadsb.com",
+      "mlatPort": 30000,
+      "resultPort": 39006
+    },
+    "adsbitalia": {
+      "host": "feed.adsbitalia.it",
+      "port": 31108,
+      "mlatHost": "mlat.adsbitalia.it",
+      "mlatPort": 41113,
+      "resultPort": 39007
+    },
+    "planetrack": {
+      "host": "feed.planetrack.ai",
+      "port": 30004,
+      "mlatHost": "feed.planetrack.ai",
+      "mlatPort": 31090,
+      "resultPort": 39009
+    },
+    "skydex": {
+      "host": "feed.skydex.online",
+      "port": 30004,
+      "note": "Add your station on Skydex to obtain its UUID. This creates a public station page.",
+      "mlatHost": "feed.skydex.online",
+      "mlatPort": 31090,
+      "resultPort": 39010
+    },
+    "mapflights": {
+      "host": "feed.map.flights",
+      "port": 30004
+    },
+    "avioadsb": {
+      "host": "feed.avioadsb.org",
+      "port": 30004,
+      "mlatHost": "feed.avioadsb.org",
+      "mlatPort": 31004,
+      "resultPort": 39011
+    },
+    "planedata": {
+      "host": "feed.planedata.io",
+      "port": 30004,
+      "mlatHost": "feed.planedata.io",
+      "mlatPort": 31090,
+      "resultPort": 39012
+    },
+    "ulster": {
+      "host": "feed.ulsterradar.com",
+      "port": 30004,
+      "mlatHost": "mlat.ulsterradar.com",
+      "mlatPort": 31092,
+      "resultPort": 39013
+    },
+    "squawk": {
+      "host": "feed.getsquawk.app",
+      "port": 30004
+    }
+  },
+  "apps": {
+    "radarvirtuel": {
+      "label": "RadarVirtuel",
+      "group": "Feeders",
+      "detail": "Share local Mode S data with RadarVirtuel.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-radarvirtuel",
+      "settings": [
+        "radarvirtuelLabel",
+        "radarvirtuelMlat"
+      ],
+      "requires": [],
+      "secrets": [
+        "adsb_rv_name",
+        "adsb_rv_email"
+      ],
+      "note": "Sends your contributor details and antenna position."
+    },
+    "radar1090": {
+      "label": "Radar1090 UK",
+      "group": "Feeders",
+      "detail": "Send Beast data to the UK tracking network.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-radar1090",
+      "settings": [
+        "radar1090Secure"
+      ],
+      "requires": [],
+      "secrets": [
+        "adsb_radar1090_key"
+      ],
+      "note": "Enter your 0x sharing key. Select secure mode if your provider issued a passphrase."
+    },
+    "sdrmap": {
+      "label": "SDR Map",
+      "group": "Feeders",
+      "detail": "Share local aircraft and optional MLAT results.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-sdrmap",
+      "settings": [
+        "sdrmapMlat"
+      ],
+      "requires": [],
+      "secrets": [
+        "adsb_sdrmap_user",
+        "adsb_sdrmap_password"
+      ],
+      "note": "Shares the station position. System information sharing is disabled."
+    },
+    "vrs": {
+      "label": "Virtual Radar Server",
+      "group": "Air traffic",
+      "detail": "Explore aircraft tracks and history in a second map.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-virtualradarserver",
+      "settings": [],
+      "requires": [],
+      "secrets": [
+        "adsb_vrs_password"
+      ],
+      "note": "Uses your local SBS stream. The web administrator account is named admin.",
+      "web": {
+        "port": 8080,
+        "listen": 18101,
+        "path": "/VirtualRadar/",
+        "access": "read"
+      }
+    },
+    "planealert": {
+      "label": "Plane-Alert database",
+      "group": "Air traffic",
+      "detail": "Search the maintained list of interesting aircraft.",
+      "docs": "https://github.com/sdr-enthusiasts/plane-alert-db-web",
+      "settings": [],
+      "requires": [],
+      "secrets": [],
+      "note": "Checks GitHub for aircraft database updates.",
+      "web": {
+        "port": 80,
+        "listen": 18102,
+        "path": "/",
+        "access": "read"
+      }
+    },
+    "screenshot": {
+      "label": "Map snapshots",
+      "group": "Air traffic",
+      "detail": "Capture local tar1090 maps for PlaneFence alerts.",
+      "docs": "https://github.com/sdr-enthusiasts/browser-screenshot-service",
+      "settings": [],
+      "requires": [
+        "planefence"
+      ],
+      "secrets": []
+    },
+    "tar1090": {
+      "label": "Secondary map",
+      "group": "Air traffic",
+      "detail": "Display a separate view of local aircraft and optional imported tracks.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-tar1090",
+      "settings": [],
+      "requires": [],
+      "secrets": [],
+      "web": {
+        "port": 80,
+        "listen": 18103,
+        "path": "/",
+        "access": "read"
+      }
+    },
+    "api2sbs": {
+      "label": "API2SBS",
+      "group": "Air traffic",
+      "detail": "Overlay remote contacts on the secondary map only.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-api2sbs",
+      "settings": [
+        "apiProvider",
+        "apiRadius"
+      ],
+      "requires": [
+        "tar1090"
+      ],
+      "secrets": [],
+      "note": "Sends your receiver location and radius to the selected provider. Imported contacts stay off your feeds and reception metrics."
+    },
+    "telegraf": {
+      "label": "Telegraf ADS-B",
+      "group": "Operations",
+      "detail": "Export separate readsb and UAT metrics to Prometheus.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-telegraf-adsb",
+      "settings": [],
+      "requires": [],
+      "secrets": []
+    },
+    "acarshub": {
+      "label": "ACARS Hub",
+      "group": "Aircraft messages",
+      "detail": "Read local aircraft messages and correlate them with radar tracks.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-acarshub",
+      "settings": [],
+      "requires": [],
+      "secrets": [],
+      "web": {
+        "port": 80,
+        "listen": 18104,
+        "path": "/",
+        "access": "read"
+      }
+    },
+    "acarsrouter": {
+      "label": "ACARS Router",
+      "group": "Aircraft messages",
+      "detail": "Validate, deduplicate and route messages into ACARS Hub.",
+      "docs": "https://github.com/sdr-enthusiasts/acars_router",
+      "settings": [],
+      "requires": [
+        "acarshub"
+      ],
+      "secrets": []
+    },
+    "acarsbridge": {
+      "label": "ACARS Bridge",
+      "group": "Aircraft messages",
+      "detail": "Connect an existing decoder on your network to the local router.",
+      "docs": "https://github.com/sdr-enthusiasts/acars-bridge",
+      "settings": [
+        "bridgeHost",
+        "bridgePort",
+        "bridgeProtocol",
+        "bridgeFormat"
+      ],
+      "requires": [
+        "acarsrouter"
+      ],
+      "secrets": []
+    },
+    "acarsdec": {
+      "label": "acarsdec",
+      "group": "Aircraft messages",
+      "detail": "Decode VHF aircraft messages on a dedicated RTL-SDR.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-acarsdec",
+      "settings": [
+        "acarsdecSerial",
+        "acarsChannels"
+      ],
+      "requires": [
+        "acarsrouter"
+      ],
+      "secrets": [],
+      "radio": "rtl"
+    },
+    "dumpvdl2": {
+      "label": "dumpvdl2",
+      "group": "Aircraft messages",
+      "detail": "Decode VDL Mode 2 transmissions on a dedicated RTL-SDR.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-dumpvdl2",
+      "settings": [
+        "dumpvdl2Serial",
+        "vdlChannels"
+      ],
+      "requires": [
+        "acarsrouter"
+      ],
+      "secrets": [],
+      "radio": "rtl"
+    },
+    "dumphfdl": {
+      "label": "dumphfdl",
+      "group": "Aircraft messages",
+      "detail": "Decode long-distance HF aircraft messages with an Airspy HF+.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-dumphfdl",
+      "settings": [
+        "dumphfdlSerial",
+        "hfdlChannels"
+      ],
+      "requires": [
+        "acarsrouter"
+      ],
+      "secrets": [],
+      "radio": "airspyhf"
+    },
+    "hfdlobserver": {
+      "label": "HFDL Observer",
+      "group": "Aircraft messages",
+      "detail": "Coordinate channel scanning on a networked Web-888 receiver.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-hfdlobserver",
+      "settings": [
+        "observerHost",
+        "observerPort",
+        "observerCount"
+      ],
+      "requires": [
+        "acarsrouter"
+      ],
+      "secrets": []
+    },
+    "xng": {
+      "label": "XNG",
+      "group": "Aircraft messages",
+      "detail": "Run a multi-mode aviation decoder with its own live display.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-xng",
+      "settings": [
+        "xngSerial",
+        "xngMode",
+        "xngChannels"
+      ],
+      "requires": [
+        "acarsrouter"
+      ],
+      "secrets": [],
+      "web": {
+        "port": 8080,
+        "listen": 18105,
+        "path": "/",
+        "access": "read"
+      },
+      "radio": "rtl",
+      "note": "Sends messages to the local ACARS Router over ZeroMQ. Airframes sharing is off."
+    },
+    "sdrreceiver": {
+      "label": "SDRReceiver",
+      "group": "Satellite",
+      "detail": "Tune an L-band receiver and supply audio to JAERO.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-sdrreceiver",
+      "settings": [
+        "sdrreceiverSerial",
+        "satelliteChannel"
+      ],
+      "requires": [],
+      "secrets": [
+        "adsb_sdrx_password"
+      ],
+      "note": "Requires an L-band antenna and a suitable front end. Set your local Aero downlink frequency.",
+      "web": {
+        "port": 5800,
+        "listen": 18106,
+        "path": "/",
+        "access": "admin"
+      },
+      "radio": "rtl"
+    },
+    "jaero": {
+      "label": "JAERO",
+      "group": "Satellite",
+      "detail": "Decode Aero messages from SDRReceiver or a network ZMQ source.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-jaero",
+      "settings": [
+        "jaeroHost",
+        "jaeroPort",
+        "jaeroTopics"
+      ],
+      "requires": [
+        "acarsrouter"
+      ],
+      "secrets": [
+        "adsb_jaero_password"
+      ],
+      "note": "Use sdrreceiver for local audio or enter a network source. Tune demodulation in the admin console.",
+      "web": {
+        "port": 5800,
+        "listen": 18107,
+        "path": "/",
+        "access": "admin"
+      },
+      "when": {
+        "field": "jaeroHost",
+        "value": "sdrreceiver",
+        "requires": "sdrreceiver"
+      }
+    },
+    "airband": {
+      "label": "RTLSDR-Airband",
+      "group": "Airband audio",
+      "detail": "Listen to local VHF channels through Icecast.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-rtlsdrairband",
+      "settings": [
+        "airbandSerial",
+        "audioChannels"
+      ],
+      "requires": [],
+      "secrets": [
+        "adsb_icecast_password"
+      ],
+      "note": "Local playback only. Choose the frequencies for your area.",
+      "web": {
+        "port": 8000,
+        "listen": 18108,
+        "path": "/",
+        "access": "read"
+      },
+      "radio": "rtl"
+    },
+    "airspy": {
+      "label": "Airspy ADS-B",
+      "group": "Receiver inputs",
+      "detail": "Use an Airspy R2 or Mini as the 1090 MHz source.",
+      "docs": "https://github.com/sdr-enthusiasts/airspy_adsb",
+      "settings": [
+        "airspySerial"
+      ],
+      "requires": [],
+      "secrets": [],
+      "radio": "airspy",
+      "source1090": true
+    },
+    "sdrplay": {
+      "label": "SDRplay Beast1090",
+      "group": "Receiver inputs",
+      "detail": "Use an SDRplay RSP as the 1090 MHz source.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-sdrplay-beast1090",
+      "settings": [
+        "sdrplaySerial",
+        "sdrplayLicense"
+      ],
+      "requires": [],
+      "secrets": [],
+      "radio": "sdrplay",
+      "source1090": true
+    },
+    "beast": {
+      "label": "Beast Splitter",
+      "group": "Receiver inputs",
+      "detail": "Use a serial Mode-S Beast as the 1090 MHz source.",
+      "docs": "https://github.com/sdr-enthusiasts/docker-beast-splitter",
+      "settings": [
+        "beastSerial"
+      ],
+      "requires": [],
+      "secrets": [],
+      "radio": "beast",
+      "source1090": true
+    }
+  },
+  "radioIds": {
+    "rtl": [
+      "0bda:2832",
+      "0bda:2838",
+      "0bda:283f"
+    ],
+    "airspy": [
+      "1d50:60a1"
+    ],
+    "airspyhf": [
+      "03eb:800c"
+    ],
+    "sdrplay": [
+      "1df7:2500",
+      "1df7:3000",
+      "1df7:3010",
+      "1df7:3020",
+      "1df7:3030",
+      "1df7:3050",
+      "1df7:3060",
+      "1df7:3070",
+      "1df7:3080"
+    ],
+    "beast": [
+      "0403:6001",
+      "0403:6015"
+    ]
+  }
+}

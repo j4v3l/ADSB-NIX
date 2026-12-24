@@ -1,0 +1,543 @@
+diff --git a/internal/discord/assistant.go b/internal/discord/assistant.go
+new file mode 100644
+index 0000000..76f3dea
+--- /dev/null
++++ b/internal/discord/assistant.go
+@@ -0,0 +1,249 @@
++package discord
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"net/http"
++	"net/url"
++	"os"
++	"strings"
++	"sync"
++	"time"
++	"unicode/utf8"
++
++	disgocord "github.com/disgoorg/disgo/discord"
++	"github.com/disgoorg/disgo/events"
++	"github.com/disgoorg/disgo/rest"
++	"github.com/disgoorg/snowflake/v2"
++	"github.com/j4v3l/SkyFeed/internal/discord/render"
++)
++
++type AssistantAnswer struct {
++	Answer         string `json:"answer"`
++	Classification string `json:"classification"`
++	Evidence       []struct {
++		Source string `json:"source"`
++	} `json:"evidence"`
++	MissingData []string `json:"missing_data"`
++}
++
++type AssistantProvider interface {
++	Ask(context.Context, string, string) (AssistantAnswer, error)
++}
++
++type assistantHTTP struct {
++	endpoint, token string
++	client          *http.Client
++}
++
++func assistantFromEnvironment() (AssistantProvider, error) {
++	endpoint := os.Getenv("SKYFEED_ASSISTANT_URL")
++	if endpoint == "" {
++		return nil, nil
++	}
++	parsed, err := url.Parse(endpoint)
++	if err != nil || parsed.Scheme != "http" || parsed.Hostname() != "127.0.0.1" || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" || (parsed.Path != "" && parsed.Path != "/") {
++		return nil, errors.New("SKYFEED_ASSISTANT_URL must be a loopback HTTP origin")
++	}
++	token, err := os.ReadFile(os.Getenv("SKYFEED_ASSISTANT_TOKEN_FILE"))
++	if err != nil || len(strings.TrimSpace(string(token))) < 32 {
++		return nil, errors.New("assistant credential is unavailable or invalid")
++	}
++	return &assistantHTTP{endpoint: strings.TrimRight(endpoint, "/") + "/v1/ask", token: strings.TrimSpace(string(token)),
++		client: &http.Client{Timeout: 90 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
++}
++
++func (client *assistantHTTP) Ask(ctx context.Context, question, scope string) (AssistantAnswer, error) {
++	payload, _ := json.Marshal(map[string]string{"question": question, "scope": scope})
++	req, err := http.NewRequestWithContext(ctx, http.MethodPost, client.endpoint, bytes.NewReader(payload))
++	if err != nil {
++		return AssistantAnswer{}, err
++	}
++	req.Header.Set("Authorization", "Bearer "+client.token)
++	req.Header.Set("Content-Type", "application/json")
++	response, err := client.client.Do(req)
++	if err != nil {
++		return AssistantAnswer{}, errors.New("assistant unavailable")
++	}
++	defer response.Body.Close()
++	if response.StatusCode == 429 {
++		return AssistantAnswer{}, errors.New("assistant is busy; try again shortly")
++	}
++	if response.StatusCode != 200 {
++		return AssistantAnswer{}, errors.New("assistant unavailable")
++	}
++	var answer AssistantAnswer
++	if err := json.NewDecoder(io.LimitReader(response.Body, 32*1024)).Decode(&answer); err != nil || answer.Answer == "" {
++		return AssistantAnswer{}, errors.New("assistant returned an invalid answer")
++	}
++	return answer, nil
++}
++
++type assistantLimiter struct {
++	mu     sync.Mutex
++	users  map[uint64]time.Time
++	events map[string]time.Time
++}
++
++// Returns false for replays or cooldowns; maps are bounded even under user churn.
++func (limiter *assistantLimiter) admit(user uint64, event string, now time.Time) bool {
++	limiter.mu.Lock()
++	defer limiter.mu.Unlock()
++	if limiter.users == nil {
++		limiter.users = map[uint64]time.Time{}
++	}
++	if limiter.events == nil {
++		limiter.events = map[string]time.Time{}
++	}
++	for id, until := range limiter.users {
++		if !now.Before(until) {
++			delete(limiter.users, id)
++		}
++	}
++	for id, until := range limiter.events {
++		if !now.Before(until) {
++			delete(limiter.events, id)
++		}
++	}
++	if now.Before(limiter.users[user]) || (event != "" && now.Before(limiter.events[event])) {
++		return false
++	}
++	if len(limiter.users) >= 1000 || len(limiter.events) >= 5000 {
++		return false
++	}
++	limiter.users[user] = now.Add(30 * time.Second)
++	if event != "" {
++		limiter.events[event] = now.Add(10 * time.Minute)
++	}
++	return true
++}
++
++func (limiter *assistantLimiter) duplicate(event string, now time.Time) bool {
++	limiter.mu.Lock()
++	defer limiter.mu.Unlock()
++	if limiter.events == nil {
++		limiter.events = map[string]time.Time{}
++	}
++	for id, until := range limiter.events {
++		if !now.Before(until) {
++			delete(limiter.events, id)
++		}
++	}
++	if now.Before(limiter.events[event]) || len(limiter.events) >= 5000 {
++		return true
++	}
++	limiter.events[event] = now.Add(10 * time.Minute)
++	return false
++}
++
++func mentionQuestion(message disgocord.Message, guildID, configuredGuildID uint64, botID snowflake.ID) (string, bool) {
++	if guildID == 0 || guildID != configuredGuildID || message.Author.Bot || message.WebhookID != nil {
++		return "", false
++	}
++	mentioned := false
++	for _, user := range message.Mentions {
++		if user.ID == botID {
++			mentioned = true
++			break
++		}
++	}
++	if !mentioned {
++		return "", false
++	}
++	question := strings.ReplaceAll(message.Content, "<@"+botID.String()+">", "")
++	question = strings.TrimSpace(strings.ReplaceAll(question, "<@!"+botID.String()+">", ""))
++	return question, question != ""
++}
++
++func (service *GatewayService) assistantMentionEvent(event *events.MessageCreate) {
++	if service.router.assistant == nil || event.GuildID == nil {
++		return
++	}
++	question, ok := mentionQuestion(event.Message, uint64(*event.GuildID), service.config.GuildID, snowflake.ID(service.config.ApplicationID))
++	if !ok || service.router.assistantLimits.duplicate(event.MessageID.String(), time.Now()) {
++		return
++	}
++	req := CommandRequest{Name: "ask", GuildID: uint64(*event.GuildID), ChannelID: uint64(event.ChannelID), UserID: uint64(event.Message.Author.ID), Strings: map[string]string{"question": question}}
++	responder := eventResponder{create: func(message disgocord.MessageCreate, _ ...rest.RequestOpt) error {
++		// This path only uses the flights scope. Station evidence never enters public mentions.
++		_, err := event.Client().Rest.CreateMessage(event.ChannelID, message)
++		return err
++	}}
++	if err := service.router.HandleCommand(req, responder); err != nil {
++		service.logInteractionError("mention", "ask", err)
++	}
++}
++
++func (router *Router) canDiagnose(ctx context.Context, request CommandRequest) bool {
++	if request.Administrator {
++		return true
++	}
++	if router.repository == nil {
++		return false
++	}
++	bindings, err := router.repository.RoleBindings(ctx, request.GuildID)
++	if err != nil {
++		return false
++	}
++	for _, binding := range bindings {
++		if (binding.Tier == "operator" || binding.Tier == "admin") && containsID(request.RoleIDs, binding.RoleID) {
++			return true
++		}
++	}
++	return false
++}
++
++func (router *Router) handleAssistant(request CommandRequest, responder InteractionResponder) error {
++	// These commands are guild-only, including when called through the existing DM router.
++	if request.Bools["assistant-dm"] {
++		return responder.CreateMessage(errorMessage("Use the AI commands in the configured server."))
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
++	defer cancel()
++	scope := "flights"
++	if request.Name == "diagnose" {
++		if !router.canDiagnose(ctx, request) {
++			return responder.CreateMessage(errorMessage("Station diagnostics require an operator or admin."))
++		}
++		scope = "station"
++	}
++	if router.assistant == nil {
++		return responder.CreateMessage(errorMessage("The local assistant is not enabled yet."))
++	}
++	question := strings.TrimSpace(request.Strings["question"])
++	if question == "" || utf8.RuneCountInString(question) > 1000 {
++		return responder.CreateMessage(errorMessage("Enter a question of 1–1000 characters."))
++	}
++	if !router.assistantLimits.admit(request.UserID, request.Strings["assistant-event"], router.now()) {
++		return responder.CreateMessage(errorMessage("Please wait 30 seconds before asking again."))
++	}
++	answer, err := router.assistant.Ask(ctx, question, scope)
++	if err != nil {
++		return responder.CreateMessage(errorMessage("The local assistant is busy or unavailable. Try again shortly."))
++	}
++	sources := []string{}
++	seen := map[string]bool{}
++	for _, evidence := range answer.Evidence {
++		// Never render arbitrary upstream URLs, hostnames, identifiers, or credentials.
++		switch evidence.Source {
++		case "readsb", "adsbdb", "receiver_metrics", "autogain", "service_health", "deterministic", "policy":
++			if !seen[evidence.Source] {
++				sources = append(sources, evidence.Source)
++				seen[evidence.Source] = true
++			}
++		}
++	}
++	description := render.PlainText(answer.Answer)
++	if len(sources) > 0 {
++		description += "\n\nSources: " + strings.Join(sources, ", ")
++	}
++	if len(answer.MissingData) > 0 {
++		description += fmt.Sprintf("\n%d evidence fields unavailable.", len(answer.MissingData))
++	}
++	embed := disgocord.Embed{Title: "SkyFeed • ADS-B assistant", Description: description, Color: render.Scope}
++	return responder.CreateMessage(render.SafeMessage(embed, scope == "station"))
++}
+diff --git a/internal/discord/assistant_test.go b/internal/discord/assistant_test.go
+new file mode 100644
+index 0000000..0b04779
+--- /dev/null
++++ b/internal/discord/assistant_test.go
+@@ -0,0 +1,129 @@
++package discord
++
++import (
++	"context"
++	disgocord "github.com/disgoorg/disgo/discord"
++	"github.com/disgoorg/snowflake/v2"
++	"github.com/j4v3l/SkyFeed/internal/storage"
++	"github.com/j4v3l/SkyFeed/internal/storage/sqlite"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++)
++
++type assistantStub struct {
++	calls int
++	scope string
++}
++
++func (a *assistantStub) Ask(_ context.Context, _, scope string) (AssistantAnswer, error) {
++	a.calls++
++	a.scope = scope
++	return AssistantAnswer{Answer: "Available evidence only. @everyone", Classification: "flights"}, nil
++}
++
++func TestAssistantPermissionsAndPrivateDiagnostics(t *testing.T) {
++	now := time.Now()
++	repository, err := sqlite.Open(context.Background(), filepath.Join(t.TempDir(), "skyfeed.db"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer repository.Close()
++	if err := repository.EnsureGuild(context.Background(), 42); err != nil {
++		t.Fatal(err)
++	}
++	if err := repository.UpsertRoleBinding(context.Background(), storage.RoleBinding{GuildID: 42, Tier: "operator", RoleID: 88}); err != nil {
++		t.Fatal(err)
++	}
++	router := NewRouter(snapshotStub{testSnapshot(now)}, NewSessionManager(2000, 20, time.Minute), 42, now)
++	router.SetRepository(repository)
++	client := &assistantStub{}
++	router.assistant = client
++	req := CommandRequest{Name: "diagnose", GuildID: 42, UserID: 7, Strings: map[string]string{"question": "station health"}}
++	recorder := &responseRecorder{}
++	if err := router.HandleCommand(req, recorder); err != nil {
++		t.Fatal(err)
++	}
++	if client.calls != 0 {
++		t.Fatal("unauthorized diagnostics reached backend")
++	}
++	req.RoleIDs = []uint64{88}
++	recorder = &responseRecorder{}
++	if err := router.HandleCommand(req, recorder); err != nil {
++		t.Fatal(err)
++	}
++	if client.calls != 1 || client.scope != "station" {
++		t.Fatalf("calls=%d scope=%s", client.calls, client.scope)
++	}
++	if !recorder.created[0].Flags.Has(disgocord.MessageFlagEphemeral) {
++		t.Fatal("diagnostics must be private")
++	}
++	if recorder.created[0].AllowedMentions == nil || len(recorder.created[0].AllowedMentions.Parse) > 0 {
++		t.Fatal("generated mentions must be disabled")
++	}
++	req.Name = "ask"
++	req.RoleIDs = nil
++	req.UserID = 8
++	recorder = &responseRecorder{}
++	if err := router.HandleCommand(req, recorder); err != nil {
++		t.Fatal(err)
++	}
++	if client.scope != "flights" {
++		t.Fatal("member received station scope")
++	}
++}
++
++func TestAssistantCooldownAndReplay(t *testing.T) {
++	var limiter assistantLimiter
++	now := time.Now()
++	if !limiter.admit(1, "a", now) || limiter.admit(1, "b", now.Add(time.Second)) {
++		t.Fatal("cooldown")
++	}
++	if limiter.admit(2, "a", now.Add(time.Minute)) {
++		t.Fatal("replay")
++	}
++	if !limiter.admit(1, "c", now.Add(time.Minute)) {
++		t.Fatal("cooldown expiry")
++	}
++	if limiter.duplicate("message", now) || !limiter.duplicate("message", now.Add(time.Second)) {
++		t.Fatal("message replay")
++	}
++}
++
++func TestOnlyDirectGuildMentionsTriggerAI(t *testing.T) {
++	bot := snowflake.ID(10)
++	message := disgocord.Message{Content: "<@10> which flights?", Author: disgocord.User{ID: 20}, Mentions: []disgocord.User{{ID: bot}}}
++	if question, ok := mentionQuestion(message, 42, 42, bot); !ok || strings.Contains(question, "<@") {
++		t.Fatal("direct mention")
++	}
++	if _, ok := mentionQuestion(message, 43, 42, bot); ok {
++		t.Fatal("wrong guild")
++	}
++	if _, ok := mentionQuestion(message, 0, 42, bot); ok {
++		t.Fatal("DM")
++	}
++	message.Author.Bot = true
++	if _, ok := mentionQuestion(message, 42, 42, bot); ok {
++		t.Fatal("bot loop")
++	}
++	message.Author.Bot = false
++	message.WebhookID = &bot
++	if _, ok := mentionQuestion(message, 42, 42, bot); ok {
++		t.Fatal("webhook loop")
++	}
++	message.WebhookID = nil
++	message.Mentions = nil
++	if _, ok := mentionQuestion(message, 42, 42, bot); ok {
++		t.Fatal("unrelated message")
++	}
++}
++
++func TestAssistantCommandsDeferBeforeGeneration(t *testing.T) {
++	if !shouldDeferCommand(CommandRequest{Name: "ask"}) || !shouldDeferCommand(CommandRequest{Name: "diagnose"}) {
++		t.Fatal("AI commands must defer")
++	}
++	if !deferredEphemeral(CommandRequest{Name: "diagnose"}) || deferredEphemeral(CommandRequest{Name: "ask"}) {
++		t.Fatal("response visibility")
++	}
++}
+diff --git a/internal/discord/client.go b/internal/discord/client.go
+index 0fb411b..c6a5873 100644
+--- a/internal/discord/client.go
++++ b/internal/discord/client.go
+@@ -164,10 +164,20 @@ func (service *GatewayService) Run(ctx context.Context) error {
+ 	if err := ctx.Err(); err != nil {
+ 		return nil
+ 	}
++	assistant, err := assistantFromEnvironment()
++	if err != nil {
++		return err
++	}
++	service.router.assistant = assistant
++	intents := gateway.IntentsNone
++	if assistant != nil {
++		intents = gateway.IntentGuildMessages
++	}
+ 	client, err := disgo.New(service.config.Token.Reveal(),
+ 		bot.WithLogger(service.logger.With("component", "discord")),
+-		bot.WithGatewayConfigOpts(gateway.WithIntents(gateway.IntentsNone)),
++		bot.WithGatewayConfigOpts(gateway.WithIntents(intents)),
+ 		bot.WithEventListenerFunc(service.commandEvent),
++		bot.WithEventListenerFunc(service.assistantMentionEvent),
+ 		bot.WithEventListenerFunc(service.componentEvent),
+ 		bot.WithEventListenerFunc(service.autocompleteEvent),
+ 		bot.WithEventListenerFunc(service.modalEvent),
+@@ -947,6 +957,9 @@ func (service *GatewayService) markDelivered(key string, now time.Time) {
+ func (service *GatewayService) commandEvent(event *events.ApplicationCommandInteractionCreate) {
+ 	started := time.Now()
+ 	request, commandName := service.applicationCommandRequest(event)
++	if (request.Name == "ask" || request.Name == "diagnose") && service.router.assistantLimits.duplicate("interaction:"+event.ID().String(), started) {
++		return
++	}
+ 	responseOnce := &sync.Once{}
+ 	beforeResponse := func() { responseOnce.Do(func() { service.observeInteractionHandler(started) }) }
+ 	responder := eventResponder{create: event.CreateMessage, modal: event.Modal, beforeResponse: beforeResponse}
+@@ -1102,7 +1115,7 @@ func shouldDeferCommand(request CommandRequest) bool {
+ 
+ func deferCommand(request CommandRequest) bool {
+ 	switch request.Name {
+-	case "watch", "alerts", "settings", "reports", "audit", "moderation", "route", "airport", "aircraft", "airline":
++	case "ask", "diagnose", "watch", "alerts", "settings", "reports", "audit", "moderation", "route", "airport", "aircraft", "airline":
+ 		return true
+ 	default:
+ 		return false
+@@ -1111,7 +1124,7 @@ func deferCommand(request CommandRequest) bool {
+ 
+ func deferredEphemeral(request CommandRequest) bool {
+ 	switch request.Name {
+-	case "privacy", "watch", "alerts", "settings", "moderation", "audit":
++	case "diagnose", "privacy", "watch", "alerts", "settings", "moderation", "audit":
+ 		return true
+ 	case "reports":
+ 		return request.Subcommand != "generate"
+@@ -1161,7 +1174,7 @@ func commandRequest(interaction disgocord.ApplicationCommandInteraction, data di
+ 	if data.SubCommandGroupName != nil {
+ 		request.Group = *data.SubCommandGroupName
+ 	}
+-	for _, key := range []string{"query", "sort", "kind", "value", "rule", "category", "period", "cadence", "purpose", "tier", "reason", "duration", "user-id", "flight", "code", "metric", "squawk", "feeder", "name", "area", "airport", "station"} {
++	for _, key := range []string{"question", "query", "sort", "kind", "value", "rule", "category", "period", "cadence", "purpose", "tier", "reason", "duration", "user-id", "flight", "code", "metric", "squawk", "feeder", "name", "area", "airport", "station"} {
+ 		if value, ok := data.OptString(key); ok {
+ 			request.Strings[key] = value
+ 		}
+diff --git a/internal/discord/commands.go b/internal/discord/commands.go
+index 175255f..54fe97f 100644
+--- a/internal/discord/commands.go
++++ b/internal/discord/commands.go
+@@ -7,7 +7,7 @@ import (
+ 	"github.com/disgoorg/omit"
+ )
+ 
+-const CommandSchemaVersion = 16
++const CommandSchemaVersion = 17
+ 
+ const LookupAircraftCommand = "Lookup aircraft"
+ const DeleteMessageCommand = "Delete with SkyFeed"
+@@ -20,7 +20,7 @@ var ownedCommandNames = map[string]struct{}{
+ 	"status": {}, "nearby": {}, "aircraft": {}, "route": {}, "airport": {}, "squawk": {}, "emergency": {}, "traffic": {}, "top": {}, "privacy": {},
+ 	"watch": {}, "alerts": {}, "reports": {}, "audit": {}, "feeder": {}, "settings": {}, "preferences": {}, "help": {},
+ 	"moderation": {}, "airline": {}, LookupAircraftCommand: {}, DeleteMessageCommand: {},
+-	"feeders": {},
++	"feeders": {}, "ask": {}, "diagnose": {},
+ }
+ 
+ // Discord command-picker visibility uses native permission bits only (not custom
+@@ -40,6 +40,8 @@ func DesiredCommands() []disgocord.ApplicationCommandCreate {
+ 	operator := disgocord.Permissions(disgocord.PermissionManageGuild)
+ 	moderator := disgocord.Permissions(disgocord.PermissionModerateMembers)
+ 	commands := []disgocord.ApplicationCommandCreate{
++		disgocord.SlashCommandCreate{Name: "ask", Description: "Ask the local model about flights", Options: []disgocord.ApplicationCommandOption{disgocord.ApplicationCommandOptionString{Name: "question", Description: "Your ADS-B flight question", Required: true, MinLength: intPtr(1), MaxLength: intPtr(1000)}}},
++		disgocord.SlashCommandCreate{Name: "diagnose", Description: "Privately explain station health (operators/admins)", Options: []disgocord.ApplicationCommandOption{disgocord.ApplicationCommandOptionString{Name: "question", Description: "Your station health question", Required: true, MinLength: intPtr(1), MaxLength: intPtr(1000)}}},
+ 		disgocord.SlashCommandCreate{Name: "status", Description: "Show receiver, source, and SkyFeed health", Options: []disgocord.ApplicationCommandOption{feederOption()}},
+ 		disgocord.SlashCommandCreate{
+ 			Name: "nearby", Description: "Browse aircraft currently visible to this receiver",
+diff --git a/internal/discord/commands_test.go b/internal/discord/commands_test.go
+index 442c365..fc2f8d4 100644
+--- a/internal/discord/commands_test.go
++++ b/internal/discord/commands_test.go
+@@ -8,7 +8,7 @@ import (
+ 
+ func TestDesiredCommandsAreOwnedUniqueAndNative(t *testing.T) {
+ 	commands := DesiredCommands()
+-	if len(commands) != 23 {
++	if len(commands) != 25 {
+ 		t.Fatalf("got %d commands", len(commands))
+ 	}
+ 	if err := validateDesiredCommands(commands); err != nil {
+diff --git a/internal/discord/registration_test.go b/internal/discord/registration_test.go
+index 0fadac2..0363459 100644
+--- a/internal/discord/registration_test.go
++++ b/internal/discord/registration_test.go
+@@ -21,7 +21,7 @@ func TestCommandSchemaIsStableAndVersioned(t *testing.T) {
+ 	if !bytes.Equal(first, second) {
+ 		t.Fatal("command schema is not deterministic")
+ 	}
+-	if CommandSchemaVersion != 16 || len(first) < 100 {
++	if CommandSchemaVersion != 17 || len(first) < 100 {
+ 		t.Fatalf("schema version=%d bytes=%d", CommandSchemaVersion, len(first))
+ 	}
+ }
+diff --git a/internal/discord/router.go b/internal/discord/router.go
+index b4d1959..b829923 100644
+--- a/internal/discord/router.go
++++ b/internal/discord/router.go
+@@ -121,6 +121,8 @@ type GuildMemberProvider interface {
+ }
+ 
+ type Router struct {
++	assistant          AssistantProvider
++	assistantLimits    assistantLimiter
+ 	snapshots          SnapshotProvider
+ 	sessions           *SessionManager
+ 	configuredGuildID  uint64
+@@ -203,6 +205,10 @@ func (router *Router) HandleCommand(request CommandRequest, responder Interactio
+ 		return responder.CreateMessage(errorMessage("SkyFeed is not available in this server."))
+ 	}
+ 	fromDM := request.GuildID == 0
++	if request.Bools == nil {
++		request.Bools = map[string]bool{}
++	}
++	request.Bools["assistant-dm"] = fromDM
+ 	request.GuildID = router.resolveGuildID(request.GuildID)
+ 	if fromDM {
+ 		if err := router.authorizeDirectMessageAdmin(context.Background(), &request); err != nil {
+@@ -219,6 +225,8 @@ func (router *Router) HandleCommand(request CommandRequest, responder Interactio
+ 	request.Strings["feeder"] = string(selectedFeeder)
+ 	units := router.effectiveUnits(request.GuildID, request.UserID)
+ 	switch request.Name {
++	case "ask", "diagnose":
++		return router.handleAssistant(request, responder)
+ 	case "status":
+ 		return responder.CreateMessage(render.SafeMessage(render.StatusWithUnits(snapshot, router.now().Sub(router.startedAt), router.now(), router.enrichment != nil, units), false))
+ 	case "nearby":

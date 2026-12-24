@@ -1,0 +1,32 @@
+name: Documentation issue
+description: Flag confusing setup instructions, a broken link or an outdated screenshot.
+title: "[Docs] "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. For a vulnerability use **Security → Report a vulnerability**.
+        Keep coordinates, login details, USB serials, feeder IDs, pairing codes and exports private.
+        Screenshots from `just dashboard-demo` use simulated devices.
+  - type: input
+    id: page
+    attributes:
+      label: File and section
+      placeholder: Dashboard guide, Choose your receivers
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What should be clearer?
+      description: Point to the step where you got stuck. A replacement sentence or command is welcome.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I checked the text and any attachments for private data.
+          required: true
