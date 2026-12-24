@@ -1,0 +1,9 @@
+FROM adsb-trainer:qwen3-0.6b-v1
+ARG LLAMA_CPP_REV=1af554f8fc78ba029665a47b839484d9763e2a75
+RUN apt-get update && apt-get install -y --no-install-recommends git cmake g++ make && rm -rf /var/lib/apt/lists/* \
+    && git clone https://github.com/ggml-org/llama.cpp /opt/llama.cpp \
+    && git -C /opt/llama.cpp checkout "$LLAMA_CPP_REV" \
+    && cmake -S /opt/llama.cpp -B /opt/llama.cpp/build -DGGML_CUDA=OFF -DLLAMA_BUILD_TESTS=OFF \
+    && cmake --build /opt/llama.cpp/build --target llama-quantize -j2 \
+    && pip install --no-cache-dir -r /opt/llama.cpp/requirements/requirements-convert_hf_to_gguf.txt
+ENTRYPOINT ["python", "/app/training/export.py", "--llama-cpp", "/opt/llama.cpp"]

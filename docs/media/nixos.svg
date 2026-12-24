@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="202" height="32" viewBox="0 0 202 32" role="img" aria-labelledby="title desc">
+  <title id="title">NixOS · x86_64 · ARM64</title>
+  <desc id="desc">NixOS targets on x86_64 and ARM64 Linux</desc>
+  <style>
+    text {font-family:Inter,system-ui,sans-serif}
+    .mono, .mono text {font-family:"IBM Plex Mono",ui-monospace,"DejaVu Sans Mono",monospace}
+    .panel {fill:#fff}
+    .ink {fill:#182128}
+    .border {stroke:#d5dfe3}
+    .scope {color:#146d57}
+    .strong {fill:#146d57}
+    .tint {fill:#e6f1ed}
+    @media (prefers-color-scheme:dark) {
+      .panel {fill:#181e23}
+      .ink {fill:#e8edf1}
+      .border {stroke:#343e46}
+      .scope {color:#83d6b6}
+      .strong {fill:#83d6b6}
+      .tint {fill:#203b32}
+    }
+  </style>
+  <rect x=".5" y=".5" width="201" height="31" class="panel" rx="6"/>
+  <path class="tint" d="M81 .5H195.5q6 0 6 6v19q0 6-6 6H81Z"/>
+  <path class="border" d="M81 1v30"/>
+  <rect x=".5" y=".5" width="201" height="31" rx="6" class="border" fill="none"/>
+  <g transform="translate(17 16)" class="scope" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0-9V9m-7.8-13.5L7.8 4.5m0-9L-7.8 4.5M-3-7l3 2.6L3-7M-3 7l3-2.6L3 7M-7.5-1L-4-2.4l-.4-3.7M7.5 1L4 2.4l.4 3.7M7.5-1L4-2.4l.4-3.7M-7.5 1L-4 2.4l-.4 3.7"/>
+  </g>
+  <text x="33" y="20.5" class="ink" font-size="13" font-weight="600" letter-spacing="-.15">NixOS</text>
+  <g class="mono">
+    <text x="141.5" y="20.5" class="strong" font-size="12" font-weight="600" text-anchor="middle">x86_64 · ARM64</text>
+  </g>
+</svg>

@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Source, Python and flake evaluation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            max-jobs = 2
+            cores = 2
+      - name: Verify the publication boundary
+        run: |
+          python3 -B scripts/public_source.py --check
+          nix develop --no-write-lock-file -c gitleaks git --log-opts=--all --redact=100 --no-banner
+      - name: Check workflows, documentation, Python and all flake targets
+        run: nix develop --no-write-lock-file -c just audit
+
+  web:
+    name: Dashboard and flight board
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web/station-dashboard
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build the flight board
+        working-directory: web/adsb-board
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+          npm run build
+      - name: Install dashboard dependencies and Chromium
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+          node_modules/.bin/playwright install --with-deps --only-shell chromium
+      - name: Type check, build and test both dashboard modes
+        run: npm test
+      - name: Exercise every gallery route with sample data
+        run: node scripts/screenshots.mjs --check
+
+  nixos:
+    name: NixOS build and VM tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            max-jobs = 2
+            cores = 2
+          enable_kvm: true
+      - name: Build the station and run dashboard and Grafana VM tests
+        run: |
+          test -r /dev/kvm && test -w /dev/kvm || { echo "::error::The VM test requires KVM"; exit 1; }
+          nix build --no-link --no-write-lock-file .#flight-board .#station-dashboard
+          nix flake check --no-write-lock-file --show-trace --keep-going

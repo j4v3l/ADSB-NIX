@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="204" viewBox="0 0 1056 204" role="img" aria-labelledby="title desc">
+  <title id="title">Receiver data flow</title>
+  <desc id="desc">A receiver supplies readsb in Ultrafeeder. The station dashboard reads local traffic. Feeder networks are optional.</desc>
+  <style>
+    text {font-family:Inter,system-ui,sans-serif}
+    .paper {fill:#f5f8f8}
+    .ink {fill:#182128}
+    .muted {fill:#536574}
+    .border {stroke:#d5dfe3}
+    .scope {color:#146d57}
+    .accent {color:#be410d}
+    @media (prefers-color-scheme:dark) {
+      .paper {fill:#141a1e}
+      .ink {fill:#e8edf1}
+      .muted {fill:#acb9c2}
+      .border {stroke:#343e46}
+      .scope {color:#83d6b6}
+      .accent {color:#ff8654}
+    }
+  </style>
+  <g class="scope" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M252 102H309m-7-6 7 6-7 6M564 102H607Q624 102 624 85V64Q624 47 641 47H686m-7-6 7 6-7 6"/>
+    <path d="M624 99V140Q624 157 641 157H686" stroke-dasharray="3 7"/>
+    <path d="M679 151l7 6-7 6"/>
+    <circle cx="624" cy="102" r="4" fill="currentColor"/>
+  </g>
+  <g transform="translate(2 59)">
+    <rect class="paper" width="250" height="86" rx="8"/>
+    <rect class="border" width="250" height="86" rx="8" fill="none"/>
+    <g transform="translate(36 43)" class="scope" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cy="-4" r="2.5"/><path d="M0-1.5V12M-5 12 0-1.5 5 12M-3 7h6M-6-10q-5 6 0 12M6-10q5 6 0 12M-10-14q-8 10 0 20M10-14q8 10 0 20"/>
+    </g>
+    <text x="68" y="38" font-size="22" font-weight="600" letter-spacing="-.65" class="ink">Receiver</text>
+    <text x="68" y="62" font-size="16.5" class="muted">1090 MHz · 978 MHz</text>
+  </g>
+  <g transform="translate(324 59)">
+    <rect class="paper" width="240" height="86" rx="8"/>
+    <rect class="border" width="240" height="86" rx="8" fill="none"/>
+    <g transform="translate(36 43)" class="scope" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-10" y="-10" width="20" height="20" rx="4"/><rect x="-4" y="-4" width="8" height="8" rx="1"/><path d="M-5-14v4M0-14v4m5-4v4M-5 14v-4M0 14v-4m5 4v-4M-14-5h4m-4 5h4m-4 5h4M14-5h-4m4 5h-4m4 5h-4"/>
+    </g>
+    <text x="68" y="38" font-size="22" font-weight="600" letter-spacing="-.65" class="ink">Ultrafeeder</text>
+    <text x="68" y="62" font-size="16.5" class="muted">readsb</text>
+  </g>
+  <g transform="translate(701 4)">
+    <rect class="paper" width="353" height="86" rx="8"/>
+    <rect class="border" width="353" height="86" rx="8" fill="none"/>
+    <g transform="translate(36 43)" class="accent" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle r="14"/><circle r="2" fill="currentColor"/><path d="M-8 2a8 8 0 0 1 11-9M0 0l11-11M8-2A8 8 0 0 1-4 7"/>
+    </g>
+    <text x="68" y="38" font-size="22" font-weight="600" letter-spacing="-.65" class="ink">Station dashboard</text>
+    <text x="68" y="62" font-size="16.5" class="muted">Local traffic and system health</text>
+  </g>
+  <g transform="translate(701 114)">
+    <rect class="paper" width="353" height="86" rx="8"/>
+    <rect class="border" width="353" height="86" rx="8" fill="none"/>
+    <g transform="translate(36 43)" class="scope" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle r="3"/><circle cx="-9" cy="10" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="-6" cy="-11" r="3"/><path d="M-4.6-8.4-1.4-2.6M-2 2.2l-5 5.6m9.7-6.6 6.5 2.6"/>
+    </g>
+    <text x="68" y="38" font-size="22" font-weight="600" letter-spacing="-.65" class="ink">Feeder networks</text>
+    <text x="68" y="62" font-size="16.5" class="muted">Optional sharing</text>
+  </g>
+</svg>

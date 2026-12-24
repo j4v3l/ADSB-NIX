@@ -1,0 +1,10 @@
+{
+  "readsbApiUrl": "/readsb/?all_with_pos",
+  "adsbdbApiUrl": "/adsbdb",
+  "refreshSeconds": 5,
+  "maxRows": 80,
+  "enableAdsbdbEnrichment": true,
+  "enrichmentLimit": 8,
+  "themeDefault": "dark",
+  "receiverLocation": null
+}

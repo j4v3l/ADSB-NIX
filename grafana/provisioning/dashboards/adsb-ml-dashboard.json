@@ -1,0 +1,569 @@
+{
+  "annotations": { "list": [] },
+  "id": null,
+  "iteration": 1623456789012,
+  "links": [],
+  "panels": [
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 60 },
+              { "color": "red", "value": 120 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 0 },
+      "id": 17,
+      "options": {
+        "reduceOptions": { "calcs": ["last"], "fields": "", "values": false },
+        "valueOptions": { "unit": "s", "decimals": 0 },
+        "sparkline": { "show": true, "full": true }
+      },
+      "targets": [
+        {
+          "expr": "time() - max(adsb_ml_last_sample_timestamp{receiver=~\"$receiver\"})",
+          "legendFormat": "sample_age",
+          "refId": "A"
+        }
+      ],
+      "title": "ML Sample Age",
+      "type": "stat",
+      "description": "Seconds since the latest successful ML sample"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 50 },
+              { "color": "red", "value": 200 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 0 },
+      "id": 6,
+      "options": { "sparkline": { "show": true, "full": true } },
+      "targets": [
+        {
+          "expr": "sum(increase(adsb_ml_anomaly_event_total{receiver=~\"$receiver\"}[24h])) or vector(0)",
+          "legendFormat": "total",
+          "refId": "A"
+        }
+      ],
+      "title": "Anomaly Count (24h)",
+      "type": "stat",
+      "description": "Total anomalies in last 24 hours"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 70 },
+              { "color": "red", "value": 90 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 0 },
+      "id": 10,
+      "options": {},
+      "targets": [
+        {
+          "expr": "max(adsb_ml_anomaly_score_value{receiver=~\"$receiver\"}) * 100",
+          "legendFormat": "current",
+          "refId": "A"
+        }
+      ],
+      "title": "Max Anomaly Score",
+      "type": "gauge",
+      "description": "Current maximum anomaly score"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": { "defaults": { "unit": "decibels", "min": 0 } },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 0 },
+      "id": 11,
+      "options": {},
+      "targets": [
+        {
+          "expr": "max(adsb_ml_autogain_suggested_gain{receiver=~\"$receiver\"})",
+          "legendFormat": "suggested",
+          "refId": "A"
+        }
+      ],
+      "title": "ML Gain Estimate (dB)",
+      "type": "gauge",
+      "description": "Advisory model estimate; the stateful autogain controller remains authoritative"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {},
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "id": 1,
+      "options": {},
+      "targets": [
+        {
+          "expr": "max by(type) (adsb_ml_anomaly_score_value{receiver=~\"$receiver\"})",
+          "legendFormat": "{{type}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Anomaly Score by Type",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {},
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "id": 2,
+      "options": {},
+      "targets": [
+        {
+          "expr": "max(adsb_ml_autogain_suggested_gain{receiver=~\"$receiver\"})",
+          "legendFormat": "suggested",
+          "refId": "A"
+        }
+      ],
+      "title": "ML Gain Estimate (advisory)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 2 } },
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 12 },
+      "id": 3,
+      "options": {},
+      "targets": [
+        {
+          "expr": "rate(adsb_ml_anomaly_event_total{receiver=~\"$receiver\"}[5m])",
+          "legendFormat": "anomaly events/sec",
+          "refId": "A"
+        }
+      ],
+      "title": "Anomaly Events per Second",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": { "defaults": { "unit": "s", "decimals": 3 } },
+      "gridPos": { "h": 6, "w": 16, "x": 8, "y": 12 },
+      "id": 14,
+      "options": {},
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.5, sum(rate(adsb_ml_inference_latency_seconds_bucket{receiver=~\"$receiver\"}[5m])) by (le))",
+          "legendFormat": "p50",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(adsb_ml_inference_latency_seconds_bucket{receiver=~\"$receiver\"}[5m])) by (le))",
+          "legendFormat": "p95",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(adsb_ml_inference_latency_seconds_bucket{receiver=~\"$receiver\"}[5m])) by (le))",
+          "legendFormat": "p99",
+          "refId": "C"
+        }
+      ],
+      "title": "Inference Latency Percentiles (p50/p95/p99)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {},
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 18 },
+      "id": 16,
+      "options": {},
+      "targets": [
+        {
+          "expr": "max by(type,description) (adsb_ml_anomaly_event_info{receiver=~\"$receiver\"}) == 1",
+          "legendFormat": "{{type}}: {{description}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Active Anomaly Events",
+      "type": "table"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {},
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 18 },
+      "id": 13,
+      "options": {},
+      "targets": [
+        {
+          "expr": "sum by(type)(increase(adsb_ml_anomaly_event_total{receiver=~\"$receiver\"}[1h]))",
+          "refId": "A"
+        }
+      ],
+      "title": "Anomaly Counts (1h)",
+      "type": "table"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {},
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 26 },
+      "id": 9,
+      "options": {},
+      "targets": [
+        {
+          "expr": "topk(5, sum by(type)(increase(adsb_ml_anomaly_event_total{receiver=~\"$receiver\"}[1h])))",
+          "legendFormat": "{{type}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Top 5 Anomaly Sources (1h)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 10 },
+              { "color": "red", "value": 20 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 0 },
+      "id": 8,
+      "options": { "sparkline": { "show": true, "full": true } },
+      "targets": [
+        {
+          "expr": "100 * (avg(avg_over_time(adsb_ml_anomaly_high{receiver=~\"$receiver\"}[1h])) or vector(0))",
+          "legendFormat": "high-score time",
+          "refId": "A"
+        }
+      ],
+      "title": "High Anomaly Time (1h)",
+      "type": "stat",
+      "description": "Percentage of the last hour spent above the high-anomaly threshold"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 46 },
+      "id": 20,
+      "options": { "sparkline": { "show": true, "full": true } },
+      "targets": [
+        {
+          "expr": "min(adsb_ml_pipeline_up{receiver=~\"$receiver\"}) or vector(0)",
+          "legendFormat": "pipeline_up",
+          "refId": "A"
+        }
+      ],
+      "title": "ML Pipeline Health",
+      "type": "stat",
+      "description": "1 means both readsb metrics/API inputs are available"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 5 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 50 },
+      "id": 23,
+      "options": { "sparkline": { "show": true, "full": true } },
+      "targets": [
+        {
+          "expr": "max(adsb_ml_ghost_active_count{receiver=~\"$receiver\"}) or vector(0)",
+          "legendFormat": "active_ghosts",
+          "refId": "A"
+        }
+      ],
+      "title": "Active Ghost Count",
+      "type": "stat",
+      "description": "Bounded count of active ghost detection label series"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "decimals": 3
+        }
+      },
+      "gridPos": { "h": 8, "w": 20, "x": 0, "y": 46 },
+      "id": 21,
+      "options": {},
+      "targets": [
+        {
+          "expr": "max(adsb_ml_rf_score{receiver=~\"$receiver\"})",
+          "legendFormat": "rf",
+          "refId": "A"
+        },
+        {
+          "expr": "max(adsb_ml_traffic_score{receiver=~\"$receiver\"})",
+          "legendFormat": "traffic",
+          "refId": "B"
+        }
+      ],
+      "title": "RF vs Traffic Sub-Scores",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {},
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 38 },
+      "id": 18,
+      "options": {},
+      "targets": [
+        {
+          "expr": "max_over_time(adsb_ml_ghost_active{receiver=~\"$receiver\"}[5m]) == 1",
+          "legendFormat": "{{hex}}/{{receiver}}: {{description}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Active Ghost Plane Detections",
+      "type": "table"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 5 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 0 },
+      "id": 19,
+      "options": { "sparkline": { "show": true, "full": true } },
+      "targets": [
+        {
+          "expr": "sum(increase(adsb_ml_ghost_event_total{receiver=~\"$receiver\"}[1h])) or vector(0)",
+          "legendFormat": "ghosts_1h",
+          "refId": "A"
+        }
+      ],
+      "title": "Ghost Events (1h)",
+      "type": "stat",
+      "description": "Ghost events in last hour"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decibels",
+          "decimals": 2
+        }
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 54 },
+      "id": 22,
+      "options": {},
+      "targets": [
+        {
+          "expr": "avg(readsb_sdr_gain)",
+          "legendFormat": "sdr_gain",
+          "refId": "A"
+        },
+        {
+          "expr": "avg(readsb_signal_avg)",
+          "legendFormat": "signal_avg",
+          "refId": "B"
+        }
+      ],
+      "title": "Autogain Convergence (Gain vs Signal)",
+      "type": "timeseries",
+      "description": "Tracks SDR gain adjustments against readsb average signal level"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 62 },
+      "id": 24,
+      "options": { "sparkline": { "show": true, "full": true } },
+      "targets": [
+        {
+          "expr": "min(adsb_ai_pipeline_up{receiver=~\"$receiver\"}) or vector(0)",
+          "legendFormat": "ai_pipeline_up",
+          "refId": "A"
+        }
+      ],
+      "title": "AI Pipeline Health",
+      "type": "stat",
+      "description": "0 when the optional AI exporter is disabled or cannot reach inputs"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "decimals": 3
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 4, "y": 62 },
+      "id": 25,
+      "options": {},
+      "targets": [
+        {
+          "expr": "max(adsb_ai_anomaly_risk{receiver=~\"$receiver\"}) or vector(0)",
+          "legendFormat": "anomaly",
+          "refId": "A"
+        },
+        {
+          "expr": "max(adsb_ai_congestion_risk{receiver=~\"$receiver\"}) or vector(0)",
+          "legendFormat": "congestion",
+          "refId": "B"
+        }
+      ],
+      "title": "AI Risk Signals",
+      "type": "timeseries",
+      "description": "Optional Ollama-derived risk estimates"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "decimals": 3
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 62 },
+      "id": 26,
+      "options": {},
+      "targets": [
+        {
+          "expr": "max(adsb_ai_confidence{receiver=~\"$receiver\"}) or vector(0)",
+          "legendFormat": "confidence",
+          "refId": "A"
+        }
+      ],
+      "title": "AI Confidence",
+      "type": "gauge",
+      "description": "Optional AI exporter confidence"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {},
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 66 },
+      "id": 27,
+      "options": {},
+      "targets": [
+        {
+          "expr": "(max by(recommendation) (adsb_ai_recommendation_active{receiver=~\"$receiver\"}) == 1) or vector(0)",
+          "legendFormat": "{{recommendation}}",
+          "refId": "A"
+        }
+      ],
+      "title": "AI Recommendation",
+      "type": "table",
+      "description": "Optional active recommendation from the AI exporter"
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": false,
+          "text": "All",
+          "value": ".*"
+        },
+        "datasource": "Prometheus",
+        "definition": "label_values(adsb_ml_last_sample_timestamp, receiver)",
+        "hide": 0,
+        "includeAll": true,
+        "multi": true,
+        "name": "receiver",
+        "options": [],
+        "query": {
+          "query": "label_values(adsb_ml_last_sample_timestamp, receiver)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-12h",
+    "to": "now"
+  },
+  "refresh": "10s",
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "ADSB ML + AI Overview",
+  "uid": "adsb-ml",
+  "version": 1
+}

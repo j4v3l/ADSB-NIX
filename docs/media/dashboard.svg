@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="194" height="32" viewBox="0 0 194 32" role="img" aria-labelledby="title desc">
+  <title id="title">SvelteKit · Dashboard</title>
+  <desc id="desc">Station dashboard built with SvelteKit</desc>
+  <style>
+    text {font-family:Inter,system-ui,sans-serif}
+    .mono, .mono text {font-family:"IBM Plex Mono",ui-monospace,"DejaVu Sans Mono",monospace}
+    .panel {fill:#fff}
+    .ink {fill:#182128}
+    .border {stroke:#d5dfe3}
+    .strong {fill:#146d57}
+    .accent {color:#be410d}
+    .tint {fill:#e6f1ed}
+    @media (prefers-color-scheme:dark) {
+      .panel {fill:#181e23}
+      .ink {fill:#e8edf1}
+      .border {stroke:#343e46}
+      .strong {fill:#83d6b6}
+      .accent {color:#ff8654}
+      .tint {fill:#203b32}
+    }
+  </style>
+  <rect x=".5" y=".5" width="193" height="31" class="panel" rx="6"/>
+  <path class="tint" d="M101 .5H187.5q6 0 6 6v19q0 6-6 6H101Z"/>
+  <path class="border" d="M101 1v30"/>
+  <rect x=".5" y=".5" width="193" height="31" rx="6" class="border" fill="none"/>
+  <g transform="translate(17 16)" class="accent" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+    <circle r="8"/><path d="M-4.4 2.3a5 5 0 0 1 6-7M0 0l6.6-6.6M4.5-2a5 5 0 0 1-6 6.7"/><circle r="1.2" fill="currentColor"/>
+  </g>
+  <text x="33" y="20.5" class="ink" font-size="13" font-weight="600" letter-spacing="-.15">SvelteKit</text>
+  <g class="mono">
+    <text x="147.5" y="20.5" class="strong" font-size="12.5" font-weight="600" text-anchor="middle">Dashboard</text>
+  </g>
+</svg>

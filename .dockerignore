@@ -1,0 +1,11 @@
+**
+!ml/
+!ml/*.py
+!training/
+!training/*.py
+!training/requirements.txt
+!training/Dockerfile
+!training/Dockerfile.export
+training/work/**
+**/__pycache__/**
+**/.venv/**

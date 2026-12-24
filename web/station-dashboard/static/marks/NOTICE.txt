@@ -1,0 +1,22 @@
+These icons identify services linked from the ADSB-NIX dashboard. Product
+names and marks belong to their owners. No endorsement is implied.
+
+The following assets are from Homarr Labs Dashboard Icons and contributors,
+https://github.com/homarr-labs/dashboard-icons (Apache 2.0, see LICENSE.txt).
+
+svg/caddy.svg
+svg/discord.svg
+svg/dozzle.svg
+svg/flightradar24.svg
+svg/grafana.svg
+svg/ntfy.svg
+svg/ollama.svg
+svg/plane-finder.svg
+svg/prometheus.svg
+svg/whats-up-docker.svg (optimized with SVGO)
+png/ads-b-exchange.png
+png/flightaware.png
+
+plane-watch.svg is the Plane.watch icon from https://plane.watch/
+(assets/pw-logo-only-icon-bc608d73490b71b5bf2c1fe82c7cf04ad9b60fba.svg).
+It was optimized with SVGO and remains the property of its owner.
